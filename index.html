@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ValueBetCheck: free value bet finder for football, with fair odds and price checks</title>
+<meta name="description" content="Free value bet finder for the Premier League and 21 more European leagues. Compares bookmaker odds with Pinnacle's fair odds and a team-rating model, checks your bookie's price, and keeps a public, time-stamped pick record. 18+.">
+<meta name="robots" content="index,follow">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#176b3a">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23176b3a%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EV%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8eff7);--mut:light-dark(#4d5f75,#9fb0c4);--sky:light-dark(#4fb3e8,#123a5c);--skyink:light-dark(#0b1a2c,#eaf5fd);--acc:#ff7a1a;--line:light-dark(#d6e2ec,#24384f);--card:light-dark(#f4f8fb,#112135);--win:light-dark(#0a7a2a,#4fd27a);--lose:light-dark(#b3261e,#ff8a80);--h:light-dark(#2a8ccc,#4fb3e8);--d:light-dark(#a9b6c3,#5a6c80);--a:light-dark(#10223a,#c9d8e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+small,.mut{color:var(--mut)}a{color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>.res.live{color:var(--h);border:1px dashed var(--h)}</style>
+<style>body.visitor #saveRec,body.visitor #saveMsg,body.visitor #settleRec,body.visitor .recbar span,body.visitor .recbtns{display:none}</style>
+<style>
+.adrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.adl{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.adtag{font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.75}
+.adnote{font-size:13px;color:var(--mut);margin:12px 0 0}
+#agegate{position:fixed;inset:0;z-index:100;background:#0d3b22;color:#fff;display:grid;place-items:center;padding:24px}
+#agegate[hidden]{display:none}
+#agegate .box{max-width:420px;text-align:center}
+#agegate h2{font:600 34px/1.1 Outfit,sans-serif;margin:0 0 12px}
+#agegate p{margin:0 0 20px;line-height:1.5}
+#agegate .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#agegate button{min-height:48px;min-width:140px;font-size:17px;border-radius:999px}
+#agegate a{color:#fff}
+body.gated{overflow:hidden}
+</style>
+</head>
+<body>
+<div id="agegate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" hidden>
+  <div class="box" id="ageAsk">
+    <h2 id="ageTitle">Are you 18 or over?</h2>
+    <p>ValueBetCheck is about betting, so it's for adults only. In the UK you must be 18 to gamble.</p>
+    <div class="btns"><button id="ageYes">Yes, I'm 18+</button><button id="ageNo">No</button></div>
+  </div>
+  <div class="box" id="ageBye" hidden>
+    <h2>Sorry, this site is for adults only</h2>
+    <p>Come back when you're 18. If you're worried about gambling, yours or someone else's, you can talk to someone free and in confidence at the National Gambling Helpline on 0808 8020 133.</p>
+  </div>
+</div>
+
+<style>
+#top{--pitch:light-dark(#176b3a,#0d3b22);--pitch2:light-dark(#1d7a44,#11452a);background:repeating-linear-gradient(90deg,var(--pitch) 0 90px,var(--pitch2) 90px 180px);color:#fff;position:relative;overflow:hidden}
+#top::before{content:"";position:absolute;right:-120px;top:50%;width:360px;height:360px;border:3px solid rgba(255,255,255,.18);border-radius:50%;transform:translateY(-50%);pointer-events:none}
+#top::after{content:"";position:absolute;right:58px;top:0;bottom:0;border-left:3px solid rgba(255,255,255,.18);pointer-events:none}
+#top .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;position:relative;z-index:1}
+#top p{margin:10px 0 0;max-width:60ch}
+#top .ctl label,#top .lgpick{color:#fff}#top .upd,#top .upd a,#top details.set{color:#fff}#top #learned{color:rgba(255,255,255,.85)}
+#top .lglist,#top .lglist label,#top .lglist span{color:var(--ink)}
+.sum{border-top:6px solid var(--acc);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.sum .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;margin-bottom:6px}
+.sum .head span{font:600 20px Outfit,sans-serif}
+.sum .tear{height:12px;margin:14px -20px 0;background:radial-gradient(circle at 6px 6px,var(--pitch) 5px,transparent 6px) 0 0/16px 12px repeat-x;opacity:.9}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:20px}
+.ctl label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.ctl input,.ctl select{background:light-dark(#fff,#0b1726);border-color:transparent}
+.sum{background:light-dark(#fff,#0b1726);color:var(--ink);border-radius:16px;padding:20px}
+.sum .big{font:600 clamp(40px,6vw,60px)/1 Outfit,sans-serif}
+.sum .big em{font-style:normal;color:var(--acc)}
+.slip{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.slip li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.slip b{white-space:nowrap}.slip small{color:var(--mut)}
+.inc{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:10px;font-size:14px;align-items:center}.inc>span{font-weight:600}
+.acc{margin-top:12px;border-radius:10px;padding:10px 12px;background:var(--card);font-size:14px}
+details.set{margin-top:14px}details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.sliders label{display:grid;gap:2px;font-size:14px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+input[type=checkbox]{min-height:auto;width:22px;height:22px;accent-color:var(--acc)}
+.chk{display:flex!important;align-items:center;gap:10px;min-height:44px}
+@media(max-width:820px){#top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header id="top" class="band">
+  <div class="wrap">
+    <div>
+      <h1>ValueBetCheck</h1>
+      <p style="margin:4px 0 0;font-weight:600">Free value bet finder · 18+</p>
+      <p>Finds bets where the price looks too generous and splits your stake across them: football in 22 European leagues (tick the ones you want and they load by themselves), plus races, fights and any head-to-head you enter.</p>
+      <div class="ctl">
+        <label>Date<input type="date" id="date"></label>
+        <label>Total stake (£)<input type="number" id="stake" min="1" step="1" value="20" inputmode="decimal"></label>
+        <div class="lgpick"><span>Leagues</span><details id="lgdd"><summary id="lgsum">All leagues</summary><div id="lglist" class="lglist" role="group" aria-label="Leagues to include"></div></details></div>
+        <label>Football shows<select id="scope"><option value="round">Next round</option><option value="day">Only this day</option></select></label>
+        <label>Most bets<select id="maxbets"><option>4</option><option>6</option><option selected>8</option><option>12</option></select></label>
+      </div>
+      <p class="upd"><span id="autoMsg">Fetching this week's fixtures and odds…</span><span id="scoreMsg"></span> · prices are Bet365's, so check your bookie (e.g. Paddy Power) offers at least the "take" price.</p>
+      <details class="set">
+        <summary>How it decides</summary>
+        <label class="chk"><input type="checkbox" id="learn"> Re-learn the settings every week (lost money in tests on the last two seasons, so it's off)</label>
+        <div class="sliders">
+          <label>Trust in my ratings vs bookies: <span id="wv"></span><input type="range" id="w" min="0" max="1" step="0.05" value="0.35"></label>
+          <label>Minimum edge to bet: <span id="thrv"></span><input type="range" id="thr" min="0" max="0.2" step="0.01" value="0.06"></label>
+          <label>Longest odds allowed: <span id="mov"></span><input type="range" id="maxodds" min="2" max="10" step="0.5" value="6"></label>
+          <label>Minimum edge over Pinnacle: <span id="sthrv"></span><input type="range" id="sthr" min="0" max="0.1" step="0.005" value="0.02"></label>
+          <label class="chk"><input type="checkbox" id="draws"> Allow draw bets</label>
+        </div>
+        <p id="learned" class="mut"></p>
+      </details>
+    </div>
+    <aside class="sum" aria-live="polite">
+      <div class="head"><span>Your slip</span><a href="#guide-slip" class="mut" style="font-size:14px">How to read it</a></div>
+      <div id="rlabel" class="mut"></div>
+      <div class="big" id="bigline"></div>
+      <ul class="slip" id="slip"></ul>
+      <p id="slipnote" class="mut" style="margin:12px 0 0;font-size:14px"></p>
+      <div id="adbar"></div>
+      <div class="inc"><span>In the slip:</span>
+        <label class="chk"><input type="checkbox" id="incF" checked> Football</label>
+        <label class="chk"><input type="checkbox" id="incR" checked> Races</label>
+        <label class="chk"><input type="checkbox" id="incO" checked> Fights and more</label>
+        <label class="chk"><input type="checkbox" id="acca"> Combine as one accumulator</label>
+        <label class="chk"><input type="checkbox" id="incS" checked> Beat-Pinnacle bets</label>
+        <label class="chk"><input type="checkbox" id="incG"> Goals bets (over/under 2.5, untested)</label>
+      </div>
+      <button id="saveRec" style="margin-top:10px;width:100%">Save these picks to the public record</button>
+      <p id="saveMsg" class="mut" style="margin:6px 0 0;font-size:14px"></p>
+      <div class="tear" aria-hidden="true"></div>
+    </aside>
+  </div>
+</header>
+
+<style>
+#matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:20px}
+.m{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:10px;border:2px solid transparent}
+.m.pick{border-color:var(--acc)}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.tm b{font:600 19px/1.2 Outfit,sans-serif}
+.fm{display:flex;gap:3px}.fm i{font-style:normal;font-size:12px;font-weight:600;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:#fff}
+.fm .W{background:var(--win)}.fm .D{background:#8a98a8}.fm .L{background:var(--lose)}
+.when{font-size:14px;color:var(--mut)}
+.bar{display:flex;height:26px;border-radius:7px;overflow:hidden;gap:2px;font-size:13px;font-weight:600}
+.bar span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden}
+.bar .H{background:var(--h)}.bar .D{background:var(--d);color:#10223a}.bar .A{background:var(--a);color:var(--bg)}
+.bar.bk{height:10px;opacity:.6}
+.bl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.verdict{border-radius:10px;padding:10px 12px;background:var(--bg)}
+.verdict b{color:var(--acc)}
+.res{font-weight:600}.res.won{color:var(--win)}.res.lost{color:var(--lose)}
+.news{display:grid;grid-template-columns:1fr 1fr;gap:8px}.news label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.news select{font-size:14px;min-height:40px;padding:6px 8px}
+.goals{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:14px;color:var(--mut)}
+.goalv{border:1px dashed var(--line)}
+details.pc summary{cursor:pointer;font-size:14px;font-weight:600;min-height:40px;display:flex;align-items:center}
+details.pc table{margin-top:4px;font-size:14px}details.pc td.best{font-weight:700;color:var(--win)}
+.tm b{overflow-wrap:anywhere}
+details.pc tr.fair td{font-weight:600;border-top:2px solid var(--line)}
+.sharpv{border:2px solid var(--h)}
+.sharpv .tag{display:inline-block;background:var(--h);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-inline-end:4px;vertical-align:1px}
+.agree{color:var(--win);font-weight:600}
+.pp{display:grid;gap:6px;background:var(--bg);border-radius:10px;padding:10px 12px}
+.pp label{font-size:14px;font-weight:600}
+.pprow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+.pprow select,.pprow input{font-size:15px;min-height:44px;padding:6px 8px}
+.pp output{font-size:14px;color:var(--mut)}.pp output.yes{color:var(--win);font-weight:600}.pp output.no{color:var(--lose);font-weight:600}
+</style>
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{flex:none;text-decoration:none;font-weight:600;padding:12px 14px;min-height:44px;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{border-color:var(--acc)}
+</style>
+<nav class="tabs" aria-label="Sports"><div class="wrap">
+  <a href="#football" data-tab="football">Football</a>
+  <a href="#racing" data-tab="racing">Races and fields</a>
+  <a href="#fights" data-tab="fights">Fights and head-to-heads</a>
+  <a href="#matched" data-tab="matched">Matched betting</a>
+  <a href="#record" data-tab="record">Pick record</a>
+  <a href="#guide" data-tab="guide">Guide</a>
+</div></nav>
+<style>
+.start{background:var(--card);border-bottom:1px solid var(--line);padding:14px max(5vw,16px)}
+.start .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;align-items:start}
+.start div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;font-size:15px}
+.start i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--pitch,#176b3a);color:#fff;display:grid;place-items:center;font-weight:700}
+.start b{display:block}
+</style>
+<section class="start" aria-label="Start here">
+  <div class="wrap" style="--pitch:light-dark(#176b3a,#2f8f58)">
+    <div><i>1</i><span><b>Set a date and your stake</b>The slip splits it across the bets with an edge.</span></div>
+    <div><i>2</i><span><b>Check your bookie's price</b>Type it into the checker on the match card. It says yes or no.</span></div>
+    <div><i>3</i><span><b>Stick to singles, every week</b>Judge it after 100 bets, not one weekend. <a href="#guide">Read the guide</a></span></div>
+  </div>
+</section>
+<div id="p-football" class="panel">
+<main class="band">
+  <div class="wrap">
+    <h2 id="mhead">This round's matches</h2>
+    <p class="mut" style="margin:8px 0 0">Big bar: the chances this page uses (your trust setting mixed with the bookies). Thin bar: the bookies' own chances once their margin is taken off. Set team news when you know who's missing and the chances update.</p>
+    <div id="matches"></div>
+  </div>
+</main>
+
+<style>
+#bt{background:var(--card)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.kpis div{background:var(--bg);border-radius:12px;padding:14px}.kpis b{display:block;font:600 30px/1.1 Outfit,sans-serif}
+.kpis .pos{color:var(--win)}.kpis .neg{color:var(--lose)}
+#chartbox{position:relative;background:var(--bg);border-radius:14px;padding:12px}
+#chart{width:100%;height:300px;display:block}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:6px}.leg span{display:flex;align-items:center;gap:6px}.leg i{width:16px;height:3px;border-radius:2px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;display:none;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+</style>
+<section id="bt" class="band">
+  <div class="wrap">
+    <h2 id="btHead">How the method did over the last two seasons</h2>
+    <p id="btSub" class="mut" style="max-width:70ch;margin:10px 0 0"></p>
+    <div class="kpis" id="kpis"></div>
+    <div id="chartbox">
+      <div class="leg" id="leg"></div>
+      <svg id="chart" role="img" aria-label="Cumulative profit by round for three betting methods"></svg>
+      <div id="tip"></div>
+    </div>
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Week by week</summary>
+      <div class="scroll"><table class="stack" id="rtable"></table></div>
+    </details>
+  </div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:18px}
+.how div{border-top:3px solid var(--sky);padding-top:10px}.how p{margin:6px 0 0}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Where an edge can come from</h2>
+    <div class="how">
+      <div><h3>Bookies are the benchmark</h3><p>Their prices already carry form, injuries and money from sharp bettors, plus a 4–6% margin. Beating them means finding the few prices that are off, not picking winners.</p></div>
+      <div><h3>Ratings from goals, recent first</h3><p>Each team gets an attack and defence rating from goals scored and conceded. Games count less as they age (half the weight after 90 days), and new teams start near average.</p></div>
+      <div><h3>Mixing beats either alone</h3><p>On recent seasons' games, the mixed chances predicted results better than either the ratings or the bookies on their own. The "trust" setting controls the mix.</p></div>
+      <div><h3>Value, not favourites</h3><p>A bet counts as value when our chance × odds is above 1 by more than the minimum edge. Your stake is split by Kelly sizing, which puts more on bigger edges and nothing on matches without value.</p></div>
+      <div><h3>Team news is your job</h3><p>Player data isn't built in. If a key striker or keeper is out, set it on the match and that team's expected goals drop by about 8% for one player or 18% for several.</p></div>
+      <div><h3>Learning, with a warning</h3><p>With "learn" on, it tries 24 settings on the rounds before your date and uses whichever did best. That's a handful of rounds, so treat it as a nudge, not proof.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#data{background:var(--card)}
+.up{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:16px}
+.up>div{background:var(--bg);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.add label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+#msg{font-weight:600}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+.upd{margin:14px 0 0;font-size:15px}.upd a{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips a{display:flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:500}
+.lg{display:inline-block;font-size:12px;font-weight:600;color:var(--mut)}
+.lgpick{display:grid;gap:4px;font-size:14px;font-weight:600;position:relative}
+#lgdd summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:8px 12px;border-radius:10px;background:light-dark(#fff,#0b1726);color:var(--ink);font-size:16px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lgdd summary::-webkit-details-marker{display:none}#lgdd summary::after{content:"▾";margin-left:auto;padding-left:8px}
+.lglist{position:absolute;z-index:20;left:0;right:0;min-width:240px;margin-top:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:6px 12px;max-height:340px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:400}
+</style>
+<section id="data" class="band">
+  <div class="wrap">
+    <h2>Data</h2>
+    <p style="margin:10px 0 0">Results, fixtures and odds load by themselves from football-data.co.uk every time you open the page. Tick more leagues in the Leagues list and they load too. You only need the options below if you want to add your own files or matches.</p>
+    <p class="mut" id="dataInfo" style="margin:10px 0 0"></p>
+    <div class="up">
+      <div><h3>1. Download in your browser</h3><p class="mut" style="margin:0">Each button opens in your browser and saves the file. The fixtures file covers every league below and usually has odds from midweek.</p>
+        <a class="btn" href="https://www.football-data.co.uk/fixtures.csv">Next fixtures, all leagues</a>
+        <p class="mut" style="margin:4px 0 0">Then results and odds for each league you want:</p>
+        <div class="chips" id="dl"></div></div>
+      <div><h3>2. Load them here</h3><p class="mut" style="margin:0">Pick all the downloaded files at once, e.g. fixtures.csv, E0.csv and SP1.csv. Each league is rated on its own results.</p><input type="file" id="fres" accept=".csv,text/csv" multiple></div>
+      <div><h3>Add a match by hand</h3>
+        <div class="add">
+          <label>League<select id="aleague"></select></label>
+          <label>Date<input type="date" id="adate"></label>
+          <label>Home<select id="ahome"></select></label>
+          <label>Away<select id="aaway"></select></label>
+          <label>Home odds<input type="number" id="ao1" step="0.01" min="1.01" inputmode="decimal"></label>
+          <label>Draw odds<input type="number" id="aoX" step="0.01" min="1.01" inputmode="decimal"></label>
+          <label>Away odds<input type="number" id="ao2" step="0.01" min="1.01" inputmode="decimal"></label>
+        </div>
+        <button id="addbtn">Add match</button>
+      </div>
+    </div>
+    <p id="msg" aria-live="polite"></p>
+    <button id="reset">Go back to built-in data</button>
+  </div>
+</section>
+
+</div>
+
+<style>
+.panel[hidden]{display:none}
+.intro{max-width:72ch;margin:10px 0 0}
+.rc{background:var(--card);border-radius:14px;padding:16px;margin-top:18px;display:grid;gap:12px}
+.rh{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.rh>input{flex:1 1 220px;font-weight:600}
+.rh label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.rt{min-width:760px;margin:0}.rt td,.rt th{padding:6px;vertical-align:middle}.rt th{font-size:13px;color:var(--mut);font-weight:600}
+.rt input{width:100%;min-height:40px;padding:6px 8px}.rt input.nm{min-width:130px}.rt select{min-height:40px;padding:6px;font-size:14px}
+.rt td.o-v{text-align:left;min-width:150px;font-size:14px}.rt .val{color:var(--acc);font-weight:600}
+button.x{background:none;border-color:transparent;color:var(--mut);font-weight:500}
+.rf{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--acc);color:#fff;border-radius:6px;padding:2px 8px}
+.how2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:24px}.how2 div{border-top:3px solid var(--sky);padding-top:10px}.how2 p{margin:6px 0 0}
+</style>
+<section id="p-racing" class="panel band" hidden>
+  <div class="wrap">
+    <h2>Races and fields</h2>
+    <p class="intro mut">Horse racing, greyhounds, golf, F1: any event where one of many wins. Type in the runners and odds (5/1, evens or 6.0 all work). It takes the bookie's margin off to get fair chances and works out each runner's place chances from those. It flags win bets where your view beats the price, and each-way bets where the place terms are generous. No racing data is built in, so it can't rate runners on its own.</p>
+    <div id="races"></div>
+    <button id="addRace" style="margin-top:16px">Add a race</button>
+    <div class="how2">
+      <div><h3>Each way is where the maths can win</h3><p>An each-way bet is half on the win and half on a place at a fraction of the odds. When a race pays 3 places at 1/5 with 8 runners, or 4 places in a big handicap, the place half can be worth more than it costs, even with no opinion on the horse.</p></div>
+      <div><h3>Your view does the rest</h3><p>"Better than price" adds 20% to a runner's fair chance and "Much better" adds 40%; the others shrink to fit. Know the exact chance you'd give it? Type it in the "Your %" box instead.</p></div>
+      <div><h3>Place chances are an estimate</h3><p>Place chances come from the win chances, using the Harville method. It slightly overrates favourites for places and underrates outsiders, so treat small each-way edges on short prices with care.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:18px;align-items:start}
+.mbin{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:12px}
+.mbin label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;font-weight:500;cursor:pointer;background:var(--bg)}
+.seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.mbin .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbout{border-radius:14px;padding:18px;background:var(--sky);color:var(--skyink);display:grid;gap:10px}
+.mbout .big{font:600 clamp(30px,5vw,44px)/1.05 Outfit,sans-serif}
+.mbout .row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid color-mix(in srgb,var(--skyink) 25%,transparent);padding-top:8px}
+.mbout .row b{white-space:nowrap}.mbout .row[hidden]{display:none}
+.mbwarn{font-weight:600;color:var(--lose)}
+.steps{margin:6px 0 0;padding-left:20px}.steps li{margin:4px 0}
+@media(max-width:760px){.mb{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="p-matched" class="panel band" hidden>
+  <div class="wrap">
+    <h2>Matched betting calculator</h2>
+    <p class="intro mut">Back a selection at the bookie, then lay the same selection on a betting exchange so the two bets cancel out. Enter the odds and it tells you how much to lay and what you'll end up with whichever way the result goes.</p>
+    <div class="mb">
+      <form class="mbin" id="mbform">
+        <div class="seg" role="radiogroup" aria-label="Type of bet">
+          <label><input type="radio" name="mbtype" id="mbq" value="q" checked> Qualifying bet</label>
+          <label><input type="radio" name="mbtype" id="mbsnr" value="snr"> Free bet (stake not returned)</label>
+          <label><input type="radio" name="mbtype" id="mbsr" value="sr"> Free bet (stake returned)</label>
+        </div>
+        <label>Bookie stake or free bet amount (£)<input type="number" id="mbstake" min="0" step="0.01" inputmode="decimal" value="10"></label>
+        <div class="two">
+          <label>Back odds (bookie)<input type="text" id="mbback" inputmode="decimal" value="3.0" placeholder="3.0 or 2/1"></label>
+          <label>Lay odds (exchange)<input type="text" id="mblay" inputmode="decimal" value="3.1" placeholder="3.1"></label>
+        </div>
+        <label>Exchange commission (%)<input type="number" id="mbcomm" min="0" max="20" step="0.1" inputmode="decimal" value="2"></label>
+        <small class="mut">Check your exchange's own commission rate for the market you're using; it changes what you should lay.</small>
+      </form>
+      <div class="mbout" aria-live="polite">
+        <div id="mbhead" class="mut" style="color:inherit;opacity:.85">Lay this much on the exchange</div>
+        <div class="big" id="mblaystake"></div>
+        <div id="mbliab"></div>
+        <div class="row"><span id="mbifback">If the selection wins (bookie pays)</span><b id="mbpb"></b></div>
+        <div class="row"><span>If it doesn't win (exchange pays)</span><b id="mbpl"></b></div>
+        <div class="row" id="mbretrow"><span>Kept from the free bet</span><b id="mbret"></b></div>
+        <div id="mbwarn" class="mbwarn"></div>
+        <div id="adx"></div>
+      </div>
+    </div>
+    <div class="how2">
+      <div><h3>The steps</h3><ol class="steps"><li>Find the bookie's odds and the exchange's lay odds for the same selection, as close together as possible.</li><li>Enter them here and place the back bet first.</li><li>Then place the lay bet straight away, at the stake shown, before the odds move.</li><li>Check both bets went through at the odds you entered.</li></ol></div>
+      <div><h3>Why the numbers aren't zero</h3><p>A qualifying bet usually loses a little (often under £1 on £10) because lay odds are a bit higher than back odds and the exchange takes commission. That small loss unlocks the free bet, which is where the profit comes from.</p></div>
+      <div><h3>What goes wrong</h3><p>Most losses come from slips: laying the wrong amount, laying the wrong selection, odds moving before the lay is matched, or an offer's terms (minimum odds, which bet counts) not being met. Read the terms first and keep your liability money in the exchange before you start.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="p-fights" class="panel band" hidden>
+  <div class="wrap">
+    <h2>Fights and head-to-heads</h2>
+    <p class="intro mut">Boxing, UFC, tennis, darts, snooker, NFL, NBA: anything with two sides, with an optional draw. Without your view, "same as market" always loses a little to the bookie's margin. Value only appears where you think a side's chance is higher than its price suggests.</p>
+    <div id="events"></div>
+    <button id="addEvent" style="margin-top:16px">Add an event</button>
+  </div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi span{display:block;font-size:14px;color:var(--mut)}
+.kpi b{font:600 30px/1.1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.kpi b.up{color:var(--win)}.kpi b.down{color:var(--lose)}
+#recchart{margin-top:20px;background:var(--card);border-radius:14px;padding:12px}
+#recchart svg{display:block;width:100%;height:220px}
+#rectable{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums}
+@media(min-width:601px){#rectable th,#rectable td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}}
+@media(max-width:600px){#rectable tr{border-bottom:1px solid var(--line)}#rectable td::before{color:var(--mut)}}
+#rectable th{font-size:14px;color:var(--mut);font-weight:600}
+#rectable .won{color:var(--win);font-weight:600}#rectable .lost{color:var(--lose);font-weight:600}
+.recbtns{display:flex;flex-wrap:wrap;gap:6px}.recbtns button{min-height:36px;padding:4px 10px;font-size:14px}
+.recbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+#recmsg{margin:10px 0 0}
+</style>
+<section id="p-record" class="panel band" hidden>
+  <div class="wrap">
+    <h2>Pick record</h2>
+    <p class="intro mut">Every pick saved here is stamped with the time it was saved, and matches that have already been played can't be added. There's no delete button, so the losing weeks stay in. Profit takes a few hundred bets to mean much. The quicker test is the <b>kick-off price</b>: if the odds you took are usually better than the fair odds at kick-off, you're very likely beating the market, and that shows up within about 100 bets.</p>
+    <div class="kpis" id="reckpis"></div>
+    <div id="recchart" aria-label="Running profit chart"></div>
+    <div class="recbar">
+      <button id="settleRec">Settle results</button>
+      <span class="mut" style="font-size:14px">Football settles from the latest results. Mark races and fights yourself with the buttons in the table.</span>
+    </div>
+    <p id="recmsg" class="mut" aria-live="polite"></p>
+    <div class="scroll"><table id="rectable" class="stack"><thead><tr><th>Saved</th><th>Bet</th><th>Odds</th><th>Stake</th><th>Result</th><th>Profit</th></tr></thead><tbody id="recbody"></tbody></table></div>
+    <details style="margin-top:20px"><summary class="mut" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Site owner</summary>
+      <p class="mut" style="font-size:14px">Enter the owner key you set in Cloudflare to save and settle picks from this device. Visitors can't change the record.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="ownerKey" autocomplete="current-password" aria-label="Owner key" style="flex:1;min-width:180px"><button id="ownerSave">Save on this device</button></div>
+      <p id="ownerMsg" class="mut" style="font-size:14px"></p>
+    </details>
+  </div>
+</section>
+
+<style>
+#p-guide .gwrap{max-width:820px}
+#p-guide details{scroll-margin-top:64px;border:1px solid var(--line);border-radius:14px;margin-top:12px;background:var(--card)}
+#p-guide summary{cursor:pointer;list-style:none;padding:14px 16px;min-height:52px;display:flex;align-items:center;gap:12px;font:600 18px/1.25 Outfit,sans-serif}
+#p-guide summary::-webkit-details-marker{display:none}
+#p-guide summary::after{content:"+";margin-inline-start:auto;font-size:24px;color:var(--acc)}
+#p-guide details[open] summary::after{content:"–"}
+#p-guide summary i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#10223a;display:grid;place-items:center;font:700 14px Inter,sans-serif}
+#p-guide .gb{padding:0 16px 16px}
+#p-guide .gb p,#p-guide .gb li{max-width:68ch}
+#p-guide .eg{background:var(--bg);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;margin:10px 0}
+#p-guide dl{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:8px 16px;margin:0}
+#p-guide dt{font-weight:600}#p-guide dd{margin:0}
+@media(max-width:600px){#p-guide dl{grid-template-columns:minmax(0,1fr)}#p-guide dd{margin-bottom:8px}}
+</style>
+<section id="p-guide" class="panel band" hidden>
+  <div class="wrap gwrap">
+    <h2>Guide</h2>
+    <p class="intro mut">Short answers to the parts people find hardest. Tap a section to open it.</p>
+
+    <details id="guide-start"><summary><i>1</i>Getting started in two minutes</summary><div class="gb">
+      <ol class="steps">
+        <li>Pick the <b>date</b> you want to bet on and type your <b>total stake</b> for the week (for example £20).</li>
+        <li>Choose your <b>leagues</b> in the Leagues list. Each league you tick loads by itself.</li>
+        <li>Read <b>Your slip</b> at the top. It lists each bet, the stake for each and the price you should accept.</li>
+        <li>Open your bookie, find the same bet and check the price is <b>at least the "take" price</b>. If it's lower, skip that bet.</li>
+        <li>Optional: tap <b>Save these picks to the public record</b> before kick-off so your results are tracked honestly.</li>
+      </ol>
+      <p>If the slip says there's nothing worth betting, that's the app working. Some weeks have no value, and not betting is the right call.</p>
+    </div></details>
+
+    <details id="guide-slip"><summary><i>2</i>Reading the slip and the "take" price</summary><div class="gb">
+      <p>Each line is one bet: who to back, the stake and the odds the model saw. Under it is the <b>take</b> price, the lowest odds where the bet still has the edge it asks for.</p>
+      <div class="eg">Example: "Brentford to win @ 3.4", stake £4, "take 3.2+". Back it at 3.40, 3.25 or 3.20. At 3.10 the edge is gone, so skip it.</div>
+      <p>The odds shown come from Bet365 because that's what the data files carry. Paddy Power and others differ a little, which is why the take price matters more than the odds shown.</p>
+      <p><b>Singles, not accumulators.</b> Each pick has a small edge. Joining them in an accumulator multiplies the bookie's margin as well, and one loser kills the lot. The accumulator box is there for fun, not as a strategy.</p>
+    </div></details>
+
+    <details id="guide-card"><summary><i>3</i>Reading a match card</summary><div class="gb">
+      <ul class="steps">
+        <li><b>Coloured boxes</b> next to each team are the last five results: W win, D draw, L loss, newest on the right.</li>
+        <li><b>The thick bar</b> shows our chance of home win, draw and away win. <b>The thin bar</b> under it shows the bookie's view with their margin taken out. Where the thick part is wider than the thin one, we think the bookie has it too low.</li>
+        <li><b>Expected goals</b> is how many goals the model expects each side to score, from past results. It isn't the "xG" from shot data, which isn't in the free files.</li>
+        <li><b>Over 2.5 goals</b> is the chance of three or more goals in the match.</li>
+        <li><b>Compare prices</b> appears when the file has other bookies' odds. The best price for each outcome is highlighted.</li>
+        <li><b>Team news</b> lets you nudge a team up or down if a key player is out. Use it sparingly: the price usually already knows.</li>
+        <li>An <b>orange border</b> means the card has a pick in it.</li>
+      </ul>
+    </div></details>
+
+    <details id="guide-value"><summary><i>4</i>What "value" and "edge" mean</summary><div class="gb">
+      <p>Odds are a price on a chance. Odds of 4.0 pay back £4 for £1, which is fair if the team wins 1 time in 4 (25%). If we think the real chance is 30%, the bet is <b>value</b>: over many bets like it, you'd make money.</p>
+      <div class="eg">Edge = our chance × odds − 1. Here 0.30 × 4.0 − 1 = 0.20, a 20% edge.</div>
+      <p>The model mixes its own ratings (35%) with the bookie's prices (65%), because bookies are usually right. It only bets when the edge is above 6% and the odds are 6.0 or shorter. These settings made a profit in each of the last three Premier League seasons in testing, but that's 172 bets, which is a small sample, and past results don't promise future ones.</p>
+      <p><b>Value bets still lose most of the time.</b> A 3.40 shot with an edge wins about 1 in 3. Losing five in a row is normal and not a glitch.</p>
+    </div></details>
+
+    <details id="guide-sharp"><summary><i>5</i>Beating Pinnacle: the sharp-price method</summary><div class="gb">
+      <p>Pinnacle is a bookmaker that welcomes professional gamblers and moves its prices to their money. With its small margin taken out, its odds are the best free guide to each team's real chance. Bookies aimed at casual punters, like Paddy Power, set prices for their customers and sometimes pay more than that fair price. That gap is the edge.</p>
+      <div class="eg">Pinnacle has Arsenal at 1.98, the draw at 3.60 and the away win at 4.00. Taking out its margin makes Arsenal's fair odds about 2.05. If William Hill offers 2.15, that's about 5% over fair: a "Beats Pinnacle" bet.</div>
+      <p>The app does this for every match where the loaded file has Pinnacle's prices (the league files and fixtures usually do). A blue <b>Beats Pinnacle</b> box shows the bookie, the price and the edge. If our own ratings pick the same bet, the card says <b>Pinnacle agrees</b>. "Minimum edge over Pinnacle" in "How it decides" sets how big the gap must be (2% to start).</p>
+      <p>This method hasn't been backtested in this app because the built-in seasons only have Bet365's prices, so watch the pick record. Prices move fast near kick-off: check them just before you bet.</p>
+    </div></details>
+
+    <details id="guide-check"><summary><i>6</i>The price checker</summary><div class="gb">
+      <p>Every upcoming match has a <b>Check your bookie's price</b> box. Choose the bet, type the price Paddy Power (or anyone) offers, as 2.1 or 11/10, and it says yes or no, with the fair odds and the lowest price worth taking.</p>
+      <p>It compares against Pinnacle's fair odds when the file has them, and our own estimate when it doesn't. If you then save the picks to the record, the price you typed is saved as the price you took, as long as it's at least the "take" price.</p>
+    </div></details>
+
+    <details id="guide-clv"><summary><i>7</i>Closing line value: the quick test of skill</summary><div class="gb">
+      <p>The <b>closing line</b> is the price just before kick-off, when all the team news and professional money is in. It's the most accurate price there is. If you regularly bet at better odds than the fair closing price, you're beating the market, whatever this week's results did.</p>
+      <div class="eg">You took 2.20. At kick-off Pinnacle's fair odds were 2.05. Your CLV is 2.20 ÷ 2.05 − 1 = +7%. Do that over 100 bets and profit usually follows.</div>
+      <p>Profit needs hundreds of bets to separate skill from luck; CLV gives a fair verdict in about 100. The pick record fills it in when you tap "Settle results" on the Pick record tab once the results are in. The data includes kick-off prices. Look at "Beat the kick-off price" (aim for well over half) and "Average price edge".</p>
+    </div></details>
+
+    <details id="guide-stake"><summary><i>8</i>How the stake gets split</summary><div class="gb">
+      <p>The slip shares your total by a method called <b>Kelly</b>: bigger edges and shorter odds get more, small edges on long shots get less. "Most bets" caps how many bets it spreads over (8 by default).</p>
+      <p>Treat the total as money for the week that you're fine losing. Don't raise it to chase a bad week.</p>
+    </div></details>
+
+    <details id="guide-data"><summary><i>9</i>Where the data comes from and choosing leagues</summary><div class="gb">
+      <p>Every time you open the page it fetches the latest results, fixtures and odds for the leagues you've ticked from football-data.co.uk, a free football data site. The files update a few times a week, usually with weekend odds by Thursday or Friday.</p>
+      <p>Open the <b>Leagues</b> list at the top and tick the leagues you want. "All leagues" covers 22 divisions but takes a little longer to load. Your choice is remembered on your phone.</p>
+      <p>If a league shows no matches, it may be between rounds or in a winter break.</p>
+    </div></details>
+
+    <details id="guide-goals"><summary><i>10</i>Goals bets (over/under 2.5)</summary><div class="gb">
+      <p>When the loaded files have over/under odds, each card shows our chance of three or more goals next to the bookie's. If there's an edge, the card suggests over or under 2.5 goals.</p>
+      <p>These are <b>off in the slip by default</b> because they haven't been through the same three-season test as match-result bets. Tick "Goals bets" in the slip to include them, and keep the stakes small until the pick record shows how they do.</p>
+    </div></details>
+
+    <details id="guide-races"><summary><i>11</i>Races and each-way bets</summary><div class="gb">
+      <p>Type in a race's runners and their odds. Without your own view, every runner is left at "Same as market", which never shows value. Value shows up only where you rate a runner above its price: set "Your view" to "Better than price" or "Much better", or type your own chance in "Your %".</p>
+      <p><b>Each-way</b> is two bets of the same size: one to win and one to place. With "1/5 odds, 3 places", the place half pays a fifth of the odds if the horse finishes in the top three. The app works out both halves and says whether the each-way bet is better than a win bet.</p>
+      <div class="eg">£2 each-way at 10.0 (9/1), 1/5 odds, 3 places costs £4. Wins: £20 + £5.60 = £25.60 back. Places 2nd or 3rd: £5.60 back.</div>
+    </div></details>
+
+    <details id="guide-fights"><summary><i>12</i>Fights and head-to-heads</summary><div class="gb">
+      <p>For boxing, UFC, tennis or any two-sided event, type the odds for each side (and a draw if there is one). The app strips out the bookie's margin to show the fair chance. As with races, you add your view; the app tells you if your view makes the bet value and how much to stake.</p>
+    </div></details>
+
+    <details id="guide-matched"><summary><i>13</i>Matched betting, step by step</summary><div class="gb">
+      <p>Matched betting turns bookie sign-up offers into a near-certain small profit. You back a selection at the bookie and <b>lay</b> it (bet against it) on an exchange such as Betfair or Smarkets, so one bet wins whichever way the result goes.</p>
+      <ol class="steps">
+        <li><b>Qualifying bet:</b> choose "Qualifying bet", enter your stake, the bookie's back odds and the exchange's lay odds. Place the back bet, then the lay bet at the stake shown. You'll usually lose a few pence. That unlocks the free bet.</li>
+        <li><b>Free bet:</b> choose "Free bet (stake not returned)" (the usual kind). Pick longer odds, around 4.0 to 8.0, with back and lay prices close together. Lay the amount shown. You should keep about 70–80% of the free bet's value.</li>
+        <li>Check the <b>liability</b> (what you'd lose on the exchange if the selection wins) is in your exchange account before you lay.</li>
+      </ol>
+      <p>Bookies can limit accounts that only take offers, and matched betting income can still affect things like mortgage applications. Read each offer's terms: minimum odds and which bets qualify trip people up most.</p>
+    </div></details>
+
+    <details id="guide-record"><summary><i>14</i>The pick record</summary><div class="gb">
+      <p>"Save these picks to the public record" stores the current slip with the time it was saved. Football bets settle when you tap "Settle results"; races and fights have Won, Lost and Void buttons.</p>
+      <p>Anyone can see the record, but only you can save or settle picks, using the owner key you set up in Cloudflare (enter it under "Site owner" on the Pick record tab). Saved picks can't be edited or deleted from the site, only settled. If you ever charge for tips, a record that was saved before kick-off and never edited is what lets people trust it.</p>
+    </div></details>
+
+    <details id="guide-words"><summary><i>15</i>Words you'll see</summary><div class="gb"><dl>
+      <dt>Decimal odds</dt><dd>What £1 returns, stake included. 3.0 returns £3 (£2 profit).</dd>
+      <dt>Fractional odds</dt><dd>Profit per £1. 2/1 is 3.0 in decimal; 5/2 is 3.5; 1/2 is 1.5. You can type either into the races, fights and matched betting odds boxes.</dd>
+      <dt>Implied chance</dt><dd>1 ÷ decimal odds. 4.0 means 25%.</dd>
+      <dt>Margin (overround)</dt><dd>The bookie's cut: the implied chances add up to more than 100%, often 104–108% in football.</dd>
+      <dt>Edge</dt><dd>How much more we think a bet pays than it's worth. 6% means £6 back per £100 staked over the long run, if we're right.</dd>
+      <dt>Sharp bookie</dt><dd>One that lets winners bet big and follows their money, like Pinnacle. Its prices are the market's best guess.</dd>
+      <dt>Closing line / CLV</dt><dd>The price at kick-off, and how much better your price was than its fair odds.</dd>
+      <dt>Take price</dt><dd>The lowest odds worth accepting for a pick.</dd>
+      <dt>Back / lay</dt><dd>Back means betting something happens; lay means betting it doesn't, on an exchange.</dd>
+      <dt>Liability</dt><dd>What a lay bet can lose: lay stake × (lay odds − 1).</dd>
+      <dt>Commission</dt><dd>The exchange's cut of your winnings, usually 2–5%.</dd>
+      <dt>Variance</dt><dd>The natural run of luck. A good method can lose for weeks.</dd>
+    </dl></div></details>
+
+    <details id="guide-safe"><summary><i>16</i>Betting safely</summary><div class="gb">
+      <ul class="steps">
+        <li>Set a weekly amount you're happy to lose, and stop when it's gone.</li>
+        <li>Most bookie apps let you set deposit limits and take breaks. Use them.</li>
+        <li>Bookies often limit the stakes of customers who keep beating their prices. If that happens, it's a sign the method works, not that you did something wrong.</li>
+        <li>No model can promise a profit. This one gives an estimate, not a tip you can't lose.</li>
+        <li>If betting stops being fun, free confidential help is at the <b>National Gambling Helpline: 0808 8020 133</b> (24/7), and <b>GamStop</b> (gamstop.co.uk) blocks you from UK betting sites.</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<footer class="band" style="font-size:14px">
+  <div class="wrap mut">
+    <p style="margin:0 0 10px"><b>ValueBetCheck</b> is a free information tool, not a bookmaker or betting advice. 18+ only. Odds and results come from football-data.co.uk and can be wrong or out of date: always check the price with your bookmaker. If betting stops being fun, call the National Gambling Helpline on 0808 8020 133 or block betting sites with GamStop (gamstop.co.uk).</p>
+    <p id="adDisclose" style="margin:0 0 10px" hidden><b>Advertising:</b> links marked "Ad" go to bookmakers and exchanges that may pay this site a fee when someone opens an account through them. Those deals never decide which bets the page picks: picks come only from the odds and the method described in the Guide.</p>
+    <details style="margin:0 0 8px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600">About ValueBetCheck</summary>
+      <p>ValueBetCheck is a free, independent tool that looks for football bets where a bookmaker's price is higher than the fair price, using Pinnacle's odds and a team-rating model built from past results. It shows its working, explains its method in the Guide and keeps a public, time-stamped record of its picks, losers included. It isn't a bookmaker, doesn't take bets and doesn't give personal advice.</p>
+      <p id="contactLine"></p></details>
+    <details style="margin:0 0 8px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600">Privacy and cookies</summary>
+      <p>This site doesn't use cookies, ask for your details or track you. Your settings (date, stake, leagues, the 18+ answer) are saved only in your own browser, and you can clear them by clearing this site's data. The pick record is public. Our host, Cloudflare, processes basic technical data such as IP addresses to deliver and protect the site, and uses your approximate country to decide whether to show bookmaker links (UK only). If you follow a bookmaker link, that bookmaker's own privacy policy and cookies apply.</p></details>
+    <p style="margin:0">Built-in data: Premier League results and Bet365 pre-match odds from football-data.co.uk, up to 14 Dec 2026, with fixtures for 19–21 Dec 2026. Other leagues load from the same site's files. Past performance on 15 rounds proves very little. Only stake what you're happy to lose. Free, confidential help: GamStop (gamstop.co.uk) or the National Gambling Helpline, 0808 8020 133.</p>
+  </div>
+</footer>
+
+<script>
+// Betting edge engine: time-weighted Poisson ratings + market blend + value/Kelly staking
+const Engine = (() => {
+  const DAY = 86400000;
+  function parseDate(s) { // dd/mm/yyyy or dd/mm/yy or yyyy-mm-dd
+    if (s instanceof Date) return s;
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return new Date(s.slice(0, 10) + 'T12:00:00Z');
+    let [d, m, y] = s.split('/').map(Number); if (y < 100) y += 2000;
+    return new Date(Date.UTC(y, m - 1, d, 12));
+  }
+  function fmt(d) { return d.toISOString().slice(0, 10); }
+
+  // Fit attack/defence ratings (Maher-style multiplicative Poisson, time-weighted, shrunk to average)
+  // att = goals a team scores per game vs average defence; def = how many goals it lets in (1 = average)
+  function fit(matches, before, opt = {}) {
+    const half = opt.halfLife || 90, k = opt.prior || 4;
+    const past = matches.filter(m => m.hg != null && m.date < before);
+    const teams = [...new Set(matches.flatMap(m => [m.home, m.away]))].sort();
+    const idx = Object.fromEntries(teams.map((t, i) => [t, i]));
+    const n = teams.length, c = 1.35;
+    const att = new Float64Array(n).fill(c), def = new Float64Array(n).fill(1);
+    let home = 1.15;
+    if (!past.length) return { teams, idx, att, def, home, n: 0 };
+    const w = past.map(m => Math.exp(-Math.LN2 * (before - m.date) / DAY / half));
+    for (let it = 0; it < 60; it++) {
+      const S = new Float64Array(n), T = new Float64Array(n);
+      past.forEach((m, j) => { const h = idx[m.home], a = idx[m.away];
+        S[h] += w[j] * m.hg; T[h] += w[j] * home * def[a]; S[a] += w[j] * m.ag; T[a] += w[j] * def[h]; });
+      for (let i = 0; i < n; i++) att[i] = (S[i] + k * c) / (T[i] + k);
+      const C = new Float64Array(n), U = new Float64Array(n);
+      past.forEach((m, j) => { const h = idx[m.home], a = idx[m.away];
+        C[a] += w[j] * m.hg; U[a] += w[j] * home * att[h]; C[h] += w[j] * m.ag; U[h] += w[j] * att[a]; });
+      for (let i = 0; i < n; i++) def[i] = (C[i] + k * c) / (U[i] + k * c);
+      let mean = 0; for (let i = 0; i < n; i++) mean += def[i]; mean /= n;
+      for (let i = 0; i < n; i++) { def[i] /= mean; att[i] *= mean; }
+      let hg = 0, eh = 0; past.forEach((m, j) => { hg += w[j] * m.hg; eh += w[j] * att[idx[m.home]] * def[idx[m.away]]; });
+      home = (hg + 20 * 1.15 * eh / past.length) / (eh + 20 * eh / past.length); // shrink home edge toward 1.15
+    }
+    return { teams, idx, att, def, home, n: past.length };
+  }
+
+  function pois(l, k) { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; }
+  function predict(R, h, a, adj = {}) {
+    const ih = R.idx[h], ia = R.idx[a];
+    if (ih == null || ia == null) return null;
+    const ah = adj[h] || 0, aa = adj[a] || 0; // team-news adjustment, e.g. -0.15 = weaker by 15%
+    const lh = R.att[ih] * R.home * R.def[ia] * (1 + ah) / (1 + aa * 0.5);
+    const la = R.att[ia] * R.def[ih] * (1 + aa) / (1 + ah * 0.5);
+    let H = 0, D = 0, A = 0, O25 = 0, BTTS = 0;
+    for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) {
+      let p = pois(lh, i) * pois(la, j);
+      // Dixon-Coles low-score correction
+      const rho = -0.08;
+      if (i === 0 && j === 0) p *= 1 - lh * la * rho; else if (i === 0 && j === 1) p *= 1 + lh * rho;
+      else if (i === 1 && j === 0) p *= 1 + la * rho; else if (i === 1 && j === 1) p *= 1 - rho;
+      if (i > j) H += p; else if (i === j) D += p; else A += p;
+      if (i + j > 2) O25 += p; if (i > 0 && j > 0) BTTS += p;
+    }
+    const s = H + D + A;
+    return { H: H / s, D: D / s, A: A / s, O25, BTTS, xgH: lh, xgA: la };
+  }
+  function implied(o) { const r = [1 / o.H, 1 / o.D, 1 / o.A], s = r[0] + r[1] + r[2]; return { H: r[0] / s, D: r[1] / s, A: r[2] / s, margin: s - 1 }; }
+
+  // For one match: blended probabilities and the best value pick (or null)
+  function assess(m, model, P) {
+    if (!model || !m.odds) return null;
+    const mk = implied(m.odds), out = {};
+    let best = null;
+    for (const k of ['H', 'D', 'A']) {
+      if (k === 'D' && !P.draws) continue;
+      const p = P.w * model[k] + (1 - P.w) * mk[k], o = m.odds[k];
+      const edge = p * o - 1, kelly = edge / (o - 1);
+      out[k] = { p, o, edge, kelly, market: mk[k], model: model[k] };
+      if (edge > P.thr && o <= P.maxOdds && (!best || edge > best.edge)) best = { side: k, p, o, edge, kelly };
+    }
+    return { probs: out, pick: best, market: mk };
+  }
+
+  // Split `total` by Kelly weight across the best `max` picks; the rest get stake 0
+  function allocate(picks, total, max = 8) {
+    const keep = new Set([...picks].sort((a, b) => b.pick.kelly - a.pick.kelly).slice(0, max));
+    picks.forEach(x => { if (!keep.has(x)) x.stake = 0; });
+    picks = picks.filter(x => keep.has(x));
+    const sum = picks.reduce((s, x) => s + x.pick.kelly, 0);
+    picks.forEach(x => { x.stake = sum ? Math.max(1, Math.round(total * x.pick.kelly / sum * 2) / 2) : 0; });
+    const tot = picks.reduce((s, x) => s + x.stake, 0);
+    if (tot > total && picks.length) { const f = total / tot; picks.forEach(x => x.stake = Math.floor(x.stake * f * 2) / 2); }
+    return picks;
+  }
+
+  function form(matches, team, before, n = 5) {
+    return matches.filter(m => m.hg != null && m.date < before && (m.home === team || m.away === team))
+      .sort((a, b) => b.date - a.date).slice(0, n).map(m => {
+        const gf = m.home === team ? m.hg : m.ag, ga = m.home === team ? m.ag : m.hg;
+        return gf > ga ? 'W' : gf === ga ? 'D' : 'L';
+      });
+  }
+
+  function result(m) { return m.hg == null ? null : m.hg > m.ag ? 'H' : m.hg === m.ag ? 'D' : 'A'; }
+
+  // Group into rounds: a new round starts after a gap of 2+ days
+  function rounds(matches) {
+    const s = [...matches].sort((a, b) => a.date - b.date), out = [];
+    let cur = [];
+    s.forEach(m => { if (cur.length && (m.date - cur[cur.length - 1].date) / DAY >= 2) { out.push(cur); cur = []; } cur.push(m); });
+    if (cur.length) out.push(cur);
+    return out;
+  }
+
+  // Precompute walk-forward model predictions for each played match (fit using only earlier rounds)
+  // Monday-to-Sunday week number, used to line leagues up in the backtest
+  function weekNo(d) { return Math.floor((+d - Date.UTC(1970, 0, 5)) / (7 * DAY)); }
+  // Each league is rated on its own; predictions are grouped by week across leagues
+  function walkForward(matches, opt) {
+    const preds = [], byDiv = {};
+    matches.forEach(m => (byDiv[m.div || 'E0'] = byDiv[m.div || 'E0'] || []).push(m));
+    Object.values(byDiv).forEach(L => {
+      rounds(L.filter(m => m.hg != null)).forEach(rd => {
+        const model = fit(L, rd[0].date, opt);
+        rd.forEach(m => preds.push({ m, round: weekNo(m.date), model: model.n >= 30 ? predict(model, m.home, m.away) : null }));
+      });
+    });
+    return preds.sort((a, b) => a.m.date - b.m.date);
+  }
+
+  function backtest(preds, P, weekly, fromRound = 4) {
+    const byRound = {};
+    preds.filter(x => x.round >= fromRound && x.model).forEach(x => (byRound[x.round] = byRound[x.round] || []).push(x));
+    let staked = 0, ret = 0, bets = 0, wins = 0; const weeks = [];
+    Object.keys(byRound).sort((a, b) => a - b).forEach(r => {
+      const picks = byRound[r].map(x => ({ ...x, a: assess(x.m, x.model, P) })).filter(x => x.a && x.a.pick).map(x => ({ ...x, pick: x.a.pick }));
+      allocate(picks, weekly, P.maxBets || 8);
+      let s = 0, g = 0;
+      picks.filter(x => x.stake > 0).forEach(x => { s += x.stake; if (result(x.m) === x.pick.side) { g += x.stake * x.pick.o; wins++; } bets++; });
+      staked += s; ret += g; weeks.push({ round: +r, date: byRound[r][0].m.date, staked: s, ret: g, bets: picks.filter(x => x.stake > 0).length });
+    });
+    return { staked, ret, profit: ret - staked, roi: staked ? (ret - staked) / staked : 0, bets, wins, weeks };
+  }
+
+  const GRID = [];
+  for (const w of [0.2, 0.35, 0.5, 0.7]) for (const thr of [0.03, 0.06, 0.1]) for (const draws of [false, true]) GRID.push({ w, thr, draws, maxOdds: 6 });
+  // "Learn": pick settings that did best on rounds before `before` (needs enough bets to count)
+  function learn(preds, before, weekly, maxBets = 8) {
+    const past = preds.filter(x => x.m.date < before);
+    let best = { P: { w: 0.35, thr: 0.06, draws: false, maxOdds: 6, maxBets }, bt: null, score: -Infinity };
+    GRID.forEach(P => {
+      const bt = backtest(past, { ...P, maxBets }, weekly);
+      if (bt.bets < 8) return;
+      const score = bt.profit / Math.sqrt(bt.staked || 1); // reward profit, penalise luck from tiny samples
+      if (score > best.score) best = { P: { ...P, maxBets }, bt, score };
+    });
+    return best;
+  }
+
+  return { weekNo, parseDate, fmt, fit, predict, implied, assess, allocate, form, result, rounds, walkForward, backtest, learn, GRID, DAY };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+</script>
+<script>
+{
+const BUILTIN = `21/08/2026 | Arsenal | Coventry | 3-0 | 1.2 | 7 | 13
+22/08/2026 | Hull | Man United | 2-0 | 8.5 | 5 | 1.36
+22/08/2026 | Everton | Crystal Palace | 2-0 | 2.15 | 3.5 | 3.3
+22/08/2026 | Ipswich | Sunderland | 2-1 | 2.7 | 3.3 | 2.63
+22/08/2026 | Nott'm Forest | Leeds | 0-1 | 2.3 | 3.4 | 3.1
+22/08/2026 | Brentford | Tottenham | 3-0 | 2.4 | 3.7 | 2.75
+23/08/2026 | Brighton | Aston Villa | 4-0 | 2.15 | 3.6 | 3
+23/08/2026 | Man City | Bournemouth | 2-1 | 1.48 | 4.5 | 6.25
+23/08/2026 | Newcastle | Liverpool | 2-2 | 4 | 3.8 | 1.9
+24/08/2026 | Fulham | Chelsea | 2-3 | 3.6 | 3.8 | 1.9
+28/08/2026 | Crystal Palace | Man City | 1-4 | 5 | 3.9 | 1.67
+29/08/2026 | Liverpool | Nott'm Forest | 2-2 | 1.5 | 4.5 | 5.75
+29/08/2026 | Bournemouth | Everton | 1-1 | 2.05 | 3.5 | 3.6
+29/08/2026 | Coventry | Hull | 0-1 | 1.9 | 3.5 | 4.2
+29/08/2026 | Tottenham | Newcastle | 0-2 | 2.25 | 3.75 | 2.9
+30/08/2026 | Chelsea | Brighton | 4-3 | 1.83 | 4 | 4
+30/08/2026 | Leeds | Brentford | 1-1 | 2.6 | 3.3 | 2.7
+30/08/2026 | Sunderland | Fulham | 1-0 | 2.4 | 3.2 | 3.1
+30/08/2026 | Man United | Ipswich | 5-2 | 1.42 | 5 | 7
+31/08/2026 | Aston Villa | Arsenal | 0-1 | 6 | 4.1 | 1.53
+04/09/2026 | Ipswich | Liverpool | 0-2 | 5.25 | 4.75 | 1.5
+05/09/2026 | Newcastle | Bournemouth | 2-2 | 2.1 | 3.6 | 3.3
+05/09/2026 | Brentford | Sunderland | 1-1 | 1.62 | 3.9 | 5.5
+05/09/2026 | Brighton | Leeds | 1-1 | 1.95 | 3.5 | 3.9
+05/09/2026 | Fulham | Crystal Palace | 2-3 | 2.3 | 3.25 | 3.25
+05/09/2026 | Man City | Coventry | 1-0 | 1.18 | 8 | 12
+05/09/2026 | Nott'm Forest | Tottenham | 0-0 | 2.4 | 3.4 | 2.9
+05/09/2026 | Hull | Aston Villa | 0-0 | 4.2 | 3.6 | 1.85
+06/09/2026 | Everton | Man United | 2-2 | 3.3 | 3.5 | 2.1
+06/09/2026 | Arsenal | Chelsea | 2-1 | 1.67 | 3.75 | 5.25
+12/09/2026 | Aston Villa | Nott'm Forest | 1-2 | 2.2 | 3.4 | 3.25
+12/09/2026 | Bournemouth | Brentford | 2-2 | 2.5 | 3.6 | 2.7
+12/09/2026 | Chelsea | Hull | 2-2 | 1.22 | 6.5 | 11
+12/09/2026 | Crystal Palace | Ipswich | 2-3 | 1.85 | 3.8 | 3.9
+12/09/2026 | Liverpool | Fulham | 0-0 | 1.42 | 5 | 6.25
+12/09/2026 | Tottenham | Everton | 0-0 | 2 | 3.6 | 3.6
+12/09/2026 | Sunderland | Arsenal | 0-2 | 7.5 | 4.1 | 1.48
+13/09/2026 | Coventry | Brighton | 0-5 | 3.8 | 3.9 | 1.9
+13/09/2026 | Man United | Man City | 0-1 | 3.25 | 3.8 | 2.1
+14/09/2026 | Leeds | Newcastle | 4-1 | 2.38 | 3.5 | 2.88
+18/09/2026 | Brentford | Chelsea | 3-0 | 2.55 | 3.8 | 2.45
+19/09/2026 | Tottenham | Aston Villa | 2-3 | 2 | 3.5 | 3.7
+19/09/2026 | Brighton | Arsenal | 3-0 | 5 | 3.9 | 1.67
+19/09/2026 | Everton | Ipswich | 1-0 | 1.75 | 3.8 | 4.5
+19/09/2026 | Newcastle | Hull | 2-1 | 1.6 | 4.33 | 5
+19/09/2026 | Nott'm Forest | Coventry | 0-1 | 1.57 | 4 | 5.75
+20/09/2026 | Bournemouth | Liverpool | 0-1 | 3.2 | 3.8 | 2.1
+20/09/2026 | Leeds | Crystal Palace | 0-0 | 1.73 | 3.9 | 4.75
+20/09/2026 | Man City | Sunderland | 5-3 | 1.3 | 5.5 | 9
+20/09/2026 | Fulham | Man United | 1-1 | 3.5 | 3.8 | 2
+10/10/2026 | Arsenal | Leeds | 2-1 | 1.4 | 5 | 7.5
+10/10/2026 | Aston Villa | Brentford | 2-2 | 2.63 | 3.5 | 2.6
+10/10/2026 | Chelsea | Bournemouth | 5-1 | 1.65 | 4.33 | 4.5
+10/10/2026 | Ipswich | Fulham | 2-1 | 2.8 | 3.4 | 2.5
+10/10/2026 | Sunderland | Brighton | 0-2 | 3.1 | 3.5 | 2.25
+10/10/2026 | Man United | Tottenham | 1-1 | 1.7 | 4.2 | 4.5
+11/10/2026 | Crystal Palace | Nott'm Forest | 3-1 | 2.7 | 3.2 | 2.7
+11/10/2026 | Hull | Everton | 2-2 | 3.7 | 3.4 | 2.05
+11/10/2026 | Liverpool | Man City | 0-3 | 2.7 | 3.6 | 2.45
+12/10/2026 | Coventry | Newcastle | 4-1 | 3.3 | 3.7 | 2.1
+17/10/2026 | Everton | Chelsea | 0-2 | 3.2 | 3.8 | 2.1
+17/10/2026 | Brentford | Liverpool | 1-2 | 2.3 | 3.75 | 2.88
+17/10/2026 | Fulham | Hull | 1-0 | 1.73 | 3.9 | 4.5
+17/10/2026 | Man City | Ipswich | 3-2 | 1.22 | 7 | 11
+17/10/2026 | Newcastle | Aston Villa | 0-1 | 2.25 | 3.6 | 3
+18/10/2026 | Bournemouth | Sunderland | 2-0 | 2.05 | 3.5 | 3.6
+18/10/2026 | Brighton | Crystal Palace | 5-0 | 1.53 | 4.5 | 5.5
+18/10/2026 | Leeds | Man United | 1-1 | 2.35 | 3.6 | 2.9
+18/10/2026 | Nott'm Forest | Arsenal | 0-1 | 6 | 3.9 | 1.6
+19/10/2026 | Tottenham | Coventry | 3-1 | 1.45 | 4.5 | 7
+23/10/2026 | Ipswich | Nott'm Forest | 1-1 | 3.1 | 3.4 | 2.3
+24/10/2026 | Aston Villa | Man City | 2-1 | 5 | 4.33 | 1.62
+24/10/2026 | Arsenal | Everton | 2-0 | 1.4 | 4.6 | 8
+24/10/2026 | Coventry | Fulham | 0-1 | 3.2 | 3.4 | 2.25
+24/10/2026 | Chelsea | Tottenham | 0-2 | 1.7 | 4 | 4.5
+25/10/2026 | Crystal Palace | Newcastle | 0-2 | 2.9 | 3.6 | 2.3
+25/10/2026 | Hull | Brentford | 1-1 | 5 | 3.8 | 1.7
+25/10/2026 | Liverpool | Brighton | 2-0 | 2.1 | 3.6 | 3.4
+25/10/2026 | Man United | Bournemouth | 0-3 | 2.15 | 3.6 | 3.25
+25/10/2026 | Sunderland | Leeds | 0-0 | 3.1 | 3.2 | 2.4
+31/10/2026 | Chelsea | Man United | 2-0 | 1.83 | 3.8 | 4.1
+31/10/2026 | Bournemouth | Leeds | 2-0 | 2.1 | 3.4 | 3.5
+31/10/2026 | Brentford | Nott'm Forest | 2-0 | 2.05 | 3.6 | 3.5
+31/10/2026 | Coventry | Sunderland | 3-1 | 3.2 | 3.4 | 2.25
+31/10/2026 | Hull | Ipswich | 2-2 | 2.6 | 3.4 | 2.7
+31/10/2026 | Man City | Brighton | 0-1 | 1.6 | 4.5 | 4.75
+31/10/2026 | Tottenham | Crystal Palace | 2-0 | 1.53 | 4.5 | 5.5
+31/10/2026 | Aston Villa | Fulham | 1-1 | 1.91 | 3.75 | 3.8
+01/11/2026 | Liverpool | Arsenal | 0-1 | 2.9 | 3.4 | 2.4
+02/11/2026 | Newcastle | Everton | 0-1 | 2.3 | 3.5 | 3
+06/11/2026 | Everton | Coventry | 3-1 | 1.7 | 4 | 4.75
+07/11/2026 | Leeds | Tottenham | 1-0 | 2.7 | 3.3 | 2.6
+07/11/2026 | Arsenal | Hull | 1-0 | 1.17 | 7.5 | 15
+07/11/2026 | Fulham | Newcastle | 1-1 | 2.05 | 3.6 | 3.4
+07/11/2026 | Nott'm Forest | Man City | 3-1 | 4.75 | 4 | 1.7
+08/11/2026 | Brighton | Brentford | 2-0 | 1.9 | 3.8 | 3.7
+08/11/2026 | Crystal Palace | Liverpool | 1-3 | 5.5 | 4.33 | 1.57
+08/11/2026 | Ipswich | Bournemouth | 1-2 | 3.8 | 3.75 | 1.91
+08/11/2026 | Sunderland | Chelsea | 1-0 | 3.9 | 3.6 | 1.91
+08/11/2026 | Man United | Aston Villa | 4-4 | 2.1 | 3.6 | 3.3
+21/11/2026 | Man City | Fulham | 1-1 | 1.36 | 5.25 | 7
+21/11/2026 | Aston Villa | Sunderland | 0-0 | 1.75 | 3.8 | 4.5
+21/11/2026 | Bournemouth | Nott'm Forest | 2-0 | 1.91 | 3.5 | 4
+21/11/2026 | Chelsea | Leeds | 1-4 | 1.85 | 3.7 | 4
+21/11/2026 | Coventry | Crystal Palace | 3-2 | 2.5 | 3.5 | 2.75
+21/11/2026 | Tottenham | Ipswich | 2-0 | 1.53 | 4.33 | 5.5
+21/11/2026 | Newcastle | Arsenal | 2-2 | 5.75 | 4.2 | 1.57
+22/11/2026 | Hull | Brighton | 2-0 | 6.5 | 4.33 | 1.5
+22/11/2026 | Liverpool | Man United | 4-0 | 1.7 | 4.2 | 4.33
+23/11/2026 | Brentford | Everton | 4-0 | 2.15 | 3.5 | 3.3
+27/11/2026 | Nott'm Forest | Chelsea | 3-2 | 2.4 | 3.3 | 2.9
+28/11/2026 | Leeds | Coventry | 3-0 | 1.48 | 4.33 | 6.5
+28/11/2026 | Man United | Brentford | 0-4 | 2.1 | 3.75 | 3.25
+28/11/2026 | Ipswich | Aston Villa | 2-2 | 3.6 | 3.75 | 1.95
+29/11/2026 | Everton | Liverpool | 1-1 | 4.5 | 3.8 | 1.75
+29/11/2026 | Brighton | Newcastle | 0-1 | 1.57 | 4.5 | 5.25
+29/11/2026 | Crystal Palace | Hull | 2-3 | 1.9 | 3.7 | 3.9
+29/11/2026 | Fulham | Bournemouth | 1-2 | 2.8 | 3.3 | 2.5
+29/11/2026 | Sunderland | Tottenham | 0-2 | 3.75 | 3.5 | 2
+29/11/2026 | Arsenal | Man City | 2-2 | 2 | 3.6 | 3.7
+01/12/2026 | Coventry | Ipswich | 2-0 | 2.5 | 3.5 | 2.75
+02/12/2026 | Chelsea | Crystal Palace | 2-1 | 1.57 | 4.5 | 5
+02/12/2026 | Hull | Nott'm Forest | 1-1 | 3.9 | 3.5 | 1.95
+02/12/2026 | Liverpool | Sunderland | 2-1 | 1.3 | 5.5 | 10
+02/12/2026 | Man City | Leeds | 2-0 | 1.62 | 4.2 | 5
+02/12/2026 | Aston Villa | Everton | 2-1 | 1.95 | 3.75 | 3.6
+02/12/2026 | Bournemouth | Brighton | 0-0 | 2.15 | 3.5 | 3.3
+02/12/2026 | Brentford | Arsenal | 1-1 | 3.9 | 3.6 | 1.91
+02/12/2026 | Newcastle | Man United | 2-1 | 2.25 | 3.9 | 2.8
+03/12/2026 | Tottenham | Fulham | 1-1 | 1.73 | 3.6 | 5
+05/12/2026 | Chelsea | Liverpool | 3-0 | 3.4 | 3.8 | 2
+05/12/2026 | Aston Villa | Crystal Palace | 3-3 | 1.65 | 4.2 | 5
+05/12/2026 | Bournemouth | Hull | 0-2 | 1.4 | 5 | 7
+05/12/2026 | Leeds | Ipswich | 2-1 | 1.45 | 4.75 | 6.25
+05/12/2026 | Man United | Coventry | 3-1 | 1.5 | 4.75 | 5.5
+05/12/2026 | Nott'm Forest | Brighton | 0-0 | 3 | 3.4 | 2.38
+05/12/2026 | Brentford | Man City | 1-1 | 3.4 | 4 | 1.95
+06/12/2026 | Everton | Fulham | 2-2 | 2.35 | 3.3 | 3.1
+06/12/2026 | Newcastle | Sunderland | 0-1 | 1.73 | 3.9 | 4.33
+06/12/2026 | Tottenham | Arsenal | 1-1 | 4.1 | 3.5 | 1.91
+12/12/2026 | Fulham | Brentford | 0-2 | 3.1 | 3.5 | 2.25
+12/12/2026 | Ipswich | Newcastle | 0-3 | 3.75 | 3.6 | 1.95
+12/12/2026 | Liverpool | Leeds | 0-0 | 1.85 | 3.7 | 4.1
+12/12/2026 | Man City | Chelsea | 3-3 | 1.62 | 4.5 | 4.75
+13/12/2026 | Arsenal | Bournemouth | 4-1 | 1.57 | 3.9 | 6
+13/12/2026 | Brighton | Everton | 2-1 | 1.7 | 3.8 | 5
+13/12/2026 | Sunderland | Nott'm Forest | 2-2 | 3.8 | 3.1 | 2.15
+13/12/2026 | Coventry | Aston Villa | 0-6 | 3.75 | 3.6 | 1.95
+13/12/2026 | Crystal Palace | Man United | 2-1 | 3.1 | 3.8 | 2.15
+14/12/2026 | Hull | Tottenham | 2-0 | 4.75 | 3.7 | 1.73
+19/12/2026 | Brentford | Newcastle |  | 1.95 | 3.9 | 3.5
+19/12/2026 | Bournemouth | Coventry |  | 1.38 | 5 | 7.5
+19/12/2026 | Leeds | Fulham |  | 1.8 | 3.7 | 4.33
+19/12/2026 | Man City | Hull |  | 1.25 | 6.5 | 9.5
+19/12/2026 | Liverpool | Tottenham |  | 1.83 | 3.9 | 4.1
+20/12/2026 | Brighton | Ipswich |  | 1.3 | 5.75 | 8.5
+20/12/2026 | Nott'm Forest | Everton |  | 2.15 | 3.3 | 3.5
+20/12/2026 | Sunderland | Crystal Palace |  | 2.3 | 3.3 | 3.2
+20/12/2026 | Arsenal | Man United |  | 1.38 | 5.5 | 6.5
+21/12/2026 | Chelsea | Aston Villa |  | 2 | 3.8 | 3.4`;
+const E = Engine, $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp = v => (v < 0 ? '−£' : '£') + Math.abs(v).toFixed(2).replace(/\.00$/, '');
+const sgn = v => (v >= 0 ? '+' : '−') + '£' + Math.abs(v).toFixed(2).replace(/\.00$/, '');
+const pct = v => Math.round(v * 100) + '%';
+const dname = d => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const key = m => E.fmt(m.date) + '|' + m.home + '|' + m.away;
+let SLIP = [], DB = null, REC = null, RECOFF = '', CARDS = new Map(), CARDP = null;
+const LEAGUES = { E0: 'Premier League', E1: 'Championship', E2: 'League One', E3: 'League Two', EC: 'National League', SC0: 'Scottish Premiership', SC1: 'Scottish Championship', SC2: 'Scottish League One', SC3: 'Scottish League Two', D1: 'Bundesliga', D2: '2. Bundesliga', I1: 'Serie A', I2: 'Serie B', SP1: 'La Liga', SP2: 'La Liga 2', F1: 'Ligue 1', F2: 'Ligue 2', N1: 'Eredivisie', B1: 'Belgian Pro League', P1: 'Primeira Liga', T1: 'Süper Lig', G1: 'Greek Super League' };
+const lgName = d => LEAGUES[d] || d;
+// Bookie columns in football-data.co.uk files, for the price comparison
+const BOOKS = [['B365', 'Bet365'], ['PS', 'Pinnacle'], ['WH', 'William Hill'], ['BW', 'Bet&Win'], ['BF', 'Betfair Sportsbook'], ['BFE', 'Betfair Exchange'], ['1XB', '1xBet'], ['Max', 'Best available']];
+// Bookies a UK punter can bet with that appear in the files (not Pinnacle itself, the exchange or the "best available" column)
+const SOFT = ['B365', 'WH', 'BW', 'BF', '1XB'];
+const bookName = c => (BOOKS.find(b => b[0] === c) || [c, c])[1];
+// Your own bookie's prices, typed on the match cards, kept for this visit: key|side -> odds
+const MYP = new Map();
+
+function parseBuiltin(t) {
+  return t.trim().split('\n').map(l => {
+    const [d, h, a, s, H, D, A] = l.split(' | '); const sc = s.trim() ? s.split('-').map(Number) : [null, null];
+    return { div: 'E0', date: E.parseDate(d), home: h, away: a, hg: sc[0], ag: sc[1], odds: { H: +H, D: +D, A: +A } };
+  });
+}
+function revive(arr) { return arr.map(m => ({ div: 'E0', ...m, date: new Date(m.date) })); }
+function merge(base, extra) {
+  const map = new Map(base.map(m => [key(m), m]));
+  extra.forEach(m => { const k = key(m), old = map.get(k); if (!old || m.hg != null || old.hg == null) map.set(k, { ...old, ...m, odds: m.odds || (old && old.odds), books: m.books || (old && old.books), ou: m.ou || (old && old.ou), close: m.close || (old && old.close), closeOU: m.closeOU || (old && old.closeOU) }); });
+  // drop an unplayed fixture if the same pairing now has a result within 4 days
+  const all = [...map.values()];
+  return all.filter(m => m.hg != null || !all.some(o => o.hg != null && o.div === m.div && o.home === m.home && o.away === m.away && Math.abs(o.date - m.date) < 4 * E.DAY)).sort((a, b) => a.date - b.date);
+}
+
+let ALL = merge(parseBuiltin(BUILTIN), revive(store.get('vf-extra-v1') || []));
+let PREDS = E.walkForward(ALL, {});
+const MEMO = new Map();
+function memo(k, fn) { if (!MEMO.has(k)) { if (MEMO.size > 200) MEMO.clear(); MEMO.set(k, fn()); } return MEMO.get(k); }
+const news = store.get('vf-news-v1') || {};
+const NEWS = [['0', 'Full strength'], ['-0.08', '1 key player out'], ['-0.18', 'Several key players out'], ['0.06', 'Key player back']];
+
+const todayStr = (() => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); })();
+if (!$('date').value) $('date').value = todayStr;
+if (!$('adate').value) $('adate').value = todayStr;
+
+function manualP() { return { w: +$('w').value, thr: +$('thr').value, draws: $('draws').checked, maxOdds: +$('maxodds').value }; }
+function describeP(P) { return `trust in ratings ${pct(P.w)}, minimum edge ${pct(P.thr)}, odds up to ${P.maxOdds}, draws ${P.draws ? 'allowed' : 'off'}`; }
+
+function divs() { return [...new Set(ALL.map(m => m.div))].sort((x, y) => Object.keys(LEAGUES).indexOf(x) - Object.keys(LEAGUES).indexOf(y)); }
+// Leagues picked in the tick list; none picked (or "All leagues") means every league with data
+let SEL = new Set(store.get('vf-leagues-v1') || ['E0']);
+function chosenDivs() { const ds = divs(), pick = ds.filter(d => SEL.has(d)); return pick.length ? pick : ds; }
+// For each league, the round that contains or follows the date; leagues whose next round is over a week away are left out
+function pickRounds(date) {
+  const out = []; out.missing = [];
+  chosenDivs().forEach(d => {
+    const L = ALL.filter(m => m.div === d), R = E.rounds(L), rd = R.find(r => r[r.length - 1].date >= date - E.DAY / 2);
+    if (rd && rd[0].date - date < 7 * E.DAY) out.push({ div: d, rd });
+    else if (!L.some(m => m.hg == null && m.date >= date - E.DAY / 2)) out.missing.push(d); // results but no upcoming fixtures
+  });
+  if (!out.length) { // nothing coming up: show the latest round we have
+    const all = ALL.filter(m => chosenDivs().includes(m.div)), R = E.rounds(all.filter(m => m.div === all.at(-1)?.div));
+    if (R.length) out.push({ div: R.at(-1)[0].div, rd: R.at(-1) });
+  }
+  return out;
+}
+
+const side = (m, k) => k === 'H' ? m.home : k === 'A' ? m.away : 'Draw';
+function footballPart(stake) {
+  const date = E.parseDate($('date').value || todayStr), maxBets = +$('maxbets').value || 8;
+  const groups = pickRounds(date);
+  if ($('scope').value === 'day') { const d = E.fmt(date); groups.forEach(g => { const only = g.rd.filter(m => E.fmt(m.date) === d); if (only.length) g.rd = only; }); }
+  const rd = groups.flatMap(g => g.rd).sort((x, y) => x.date - y.date);
+  const start = rd[0].date, rkey = E.fmt(start);
+  const models = {}; let fitted = 0;
+  groups.forEach(g => { models[g.div] = E.fit(ALL.filter(m => m.div === g.div), g.rd[0].date, {}); fitted = Math.max(fitted, models[g.div].n); });
+  const model = { n: fitted };
+  const chosen = new Set(chosenDivs()), preds = PREDS.filter(x => chosen.has(x.m.div));
+  let P = { ...manualP(), maxBets };
+  if ($('learn').checked) {
+    const L = memo(['L', PREDS.length, chosenDivs().join(), +start, stake, maxBets].join('|'), () => E.learn(preds, start, stake, maxBets)); P = L.P;
+    $('learned').textContent = L.bt ? `Learned from ${L.bt.bets} past football bets: ${describeP(P)}. Those settings made ${sgn(L.bt.profit)} on ${gbp(L.bt.staked)} staked before this round. The minimum edge also applies to races and fights.` : `Not enough past rounds to learn from yet, so it uses the defaults: ${describeP(P)}.`;
+  } else $('learned').textContent = 'Using your settings: ' + describeP(P) + '. The minimum edge also applies to races and fights.';
+  ['w', 'thr', 'maxodds', 'draws'].forEach(id => $(id).disabled = $('learn').checked);
+  $('wv').textContent = pct(+$('w').value); $('thrv').textContent = pct(+$('thr').value); $('mov').textContent = $('maxodds').value; $('sthrv').textContent = (+$('sthr').value * 100).toFixed(1).replace(/\.0$/, '') + '%';
+  const adj = {}; Object.entries(news[rkey] || {}).forEach(([t, v]) => adj[t] = +v);
+  const rows = rd.map(m => { const md = models[m.div], pr = md && md.n >= 20 ? E.predict(md, m.home, m.away, adj) : null; return { m, pr, a: E.assess(m, pr, P) }; });
+  const picks = rows.filter(r => r.a && r.a.pick).map(r => {
+    const k = r.a.pick.side, res = E.result(r.m);
+    return { sport: lgName(r.m.div), row: r, m: r.m, side: k, pick: r.a.pick, o: r.a.pick.o, label: side(r.m, k) + (k === 'D' ? '' : ' to win'), sub: r.m.home + ' v ' + r.m.away, res: res == null ? null : res === k };
+  });
+  // Goals market: over/under 2.5, same mix of model and bookie, only where the file has those odds and there's no match-result pick
+  const goalPicks = [];
+  rows.forEach(r => {
+    r.ou = null; const m = r.m;
+    if (!r.pr || !m.ou) return;
+    const iO = 1 / m.ou.O, iU = 1 / m.ou.U, mk = iO / (iO + iU), p = P.w * r.pr.O25 + (1 - P.w) * mk;
+    const eO = p * m.ou.O - 1, eU = (1 - p) * m.ou.U - 1, best = eO >= eU ? { side: 'O', p, o: m.ou.O, edge: eO } : { side: 'U', p: 1 - p, o: m.ou.U, edge: eU };
+    r.ou = { p, mk, eO, eU, pick: null };
+    if (best.edge > P.thr && best.o <= P.maxOdds && !(r.a && r.a.pick)) {
+      best.kelly = best.edge / (best.o - 1); r.ou.pick = best;
+      const tg = m.hg == null ? null : m.hg + m.ag > 2;
+      goalPicks.push({ sport: lgName(m.div), row: r, m, side: best.side, goals: true, pick: best, o: best.o, label: (best.side === 'O' ? 'Over' : 'Under') + ' 2.5 goals', sub: m.home + ' v ' + m.away, res: tg == null ? null : tg === (best.side === 'O') });
+    }
+  });
+  // Beat-the-sharp: Pinnacle's prices with the margin taken out are the fair odds; any other bookie paying more is value
+  const sthr = +$('sthr').value, sharpPicks = [];
+  rows.forEach(r => {
+    r.sh = null; const m = r.m, ps = m.books && m.books.PS; if (!ps || !ps.D) return;
+    const f = E.implied(ps), out = {};
+    ['H', 'D', 'A'].forEach(k => {
+      let best = null;
+      SOFT.forEach(c => { const b = c === 'B365' ? (m.books.B365 || m.odds) : m.books[c]; if (b && b[k] > 1 && (!best || b[k] > best.o)) best = { o: b[k], c }; });
+      out[k] = { p: f[k], fair: 1 / f[k], best, edge: best ? f[k] * best.o - 1 : -1 };
+    });
+    r.sh = { margin: f.margin, out };
+    const cand = Object.entries(out).filter(([k, v]) => v.best && v.edge > sthr && v.best.o <= P.maxOdds).sort((a, b) => b[1].edge - a[1].edge)[0];
+    if (!cand) return;
+    const [k, v] = cand, mp = r.a && r.a.pick;
+    if (mp && mp.side === k) { mp.agree = v; r.sh.agree = true; return; }   // both methods like the same bet: one bet, marked
+    if (mp) { r.sh.clash = k; return; }                                      // they disagree: no extra bet
+    const pick = { side: k, p: v.p, o: v.best.o, edge: v.edge, kelly: v.edge / (v.best.o - 1), book: v.best.c };
+    r.sh.pick = pick; const res = E.result(m);
+    sharpPicks.push({ sport: lgName(m.div), row: r, m, side: k, sharp: true, pick, o: pick.o, label: side(m, k) + (k === 'D' ? '' : ' to win') + ' at ' + bookName(pick.book), sub: m.home + ' v ' + m.away, res: res == null ? null : res === k });
+  });
+  return { rd, rkey, model, P, rows, picks, goalPicks, sharpPicks, preds, missing: groups.missing || [] };
+}
+
+function render() {
+  const stake = Math.max(1, +$('stake').value || 20);
+  const F = footballPart(stake), P = F.P;
+  const rp = racePicks(P.thr), ep = eventPicks(P.thr);
+  const items = [...($('incF').checked ? F.picks : []), ...($('incF').checked && $('incS').checked ? F.sharpPicks : []), ...($('incF').checked && $('incG').checked ? F.goalPicks : []), ...($('incR').checked ? rp : []), ...($('incO').checked ? ep : [])];
+  E.allocate(items, stake, P.maxBets);
+  for (let i = items.length - 1; i >= 0; i--) if (!(items[i].stake > 0)) items.splice(i, 1);
+  items.forEach(x => x.minO = Math.ceil((1 + (x.sharp ? +$('sthr').value : P.thr)) / x.pick.p * 100) / 100);
+  F.rows.forEach(r => r.stake = null);
+  F.picks.forEach(p => p.row.stake = items.includes(p) ? p.stake : null);
+  F.rows.forEach(r => { r.ouStake = null; r.shStake = null; }); F.goalPicks.forEach(p => p.row.ouStake = items.includes(p) ? p.stake : null); F.sharpPicks.forEach(p => p.row.shStake = items.includes(p) ? p.stake : null);
+  [...rp, ...ep].forEach(p => p.z.stake = items.includes(p) ? p.stake : null);
+  SLIP = items;
+  renderSlip(items, stake, F);
+  renderFootball(F);
+  updateRaceOut(); updateEventOut();
+  renderBacktest(stake, P, F.preds);
+}
+
+function renderSlip(items, stake, F) {
+  const first = F.rd[0].date, last = F.rd[F.rd.length - 1].date, played = F.rd.every(m => m.hg != null);
+  $('rlabel').textContent = (chosenDivs().length === 1 ? lgName(chosenDivs()[0]) : 'Football') + ': ' + (E.fmt(first) === E.fmt(last) ? dname(first) : dname(first) + ' – ' + dname(last)) + (played ? ' (already played)' : '') + (F.missing.length ? ` · No upcoming fixtures loaded for ${F.missing.map(lgName).join(', ')}: load fixtures.csv in "Keep it up to date"` : '');
+  const old = document.querySelector('.acc'); if (old) old.remove();
+  const used = items.reduce((s, p) => s + p.stake, 0);
+  if (!items.length) {
+    $('bigline').innerHTML = 'No bets <em>right now</em>'; $('slip').innerHTML = '';
+    $('slipnote').textContent = F.model.n < 20 && $('incF').checked ? 'Football needs a couple of rounds of results before it can rate teams.' : `Nothing beats its price by enough. Keep your ${gbp(stake)}.`;
+    return;
+  }
+  $('bigline').innerHTML = `${items.length} bet${items.length > 1 ? 's' : ''} · <em>${gbp(used)}</em>`;
+  $('slip').innerHTML = items.map(p => {
+    const ewTxt = p.pick.ew ? ` (${gbp(p.stake / 2)} each way)` : '';
+    const out = p.res == null ? (p.pick.ew ? `returns up to ${gbp(p.stake / 2 * p.o + p.stake / 2 * p.pick.po)}` : `returns ${gbp(p.stake * p.o)} · take ${p.minO}+`) : p.res ? `won ${sgn(p.stake * p.o - p.stake)}` : `lost ${gbp(p.stake)}`;
+    return `<li><span><small>${esc(p.sport)} · ${esc(p.sub)}</small><br>${esc(p.label)} @ ${esc(fmtO(p.o))}${ewTxt}<br><small>${out}</small></span><b>${gbp(p.stake)}</b></li>`;
+  }).join('');
+  const settled = items.filter(p => p.res != null);
+  const ret = settled.reduce((s, p) => s + (p.res ? p.stake * p.o : 0), 0);
+  $('slipnote').textContent = settled.length === items.length ? `Result: ${sgn(ret - used)}.` : `Singles, so one loser doesn't sink the rest. Most will lose; the price is what makes them worth it.${used < stake ? ' ' + gbp(stake - used) + ' left unbet.' : ''}`;
+  if ($('acca').checked) {
+    const box = document.createElement('div'); box.className = 'acc';
+    const legs = items.filter(p => !p.pick.ew);
+    if (legs.length < 2) box.textContent = 'You need at least two win bets for an accumulator (each-way bets stay as singles).';
+    else {
+      const o = legs.reduce((q, p) => q * p.o, 1), pr = legs.reduce((q, p) => q * p.pick.p, 1), ev = pr * o - 1;
+      const evS = items.reduce((s, p) => s + p.stake * p.pick.edge, 0) / Math.max(used, 1);
+      box.textContent = `As one ${legs.length}-fold: ${gbp(stake)} at ${o.toFixed(2)} returns ${gbp(stake * o)}. Our chance all ${legs.length} win: ${(pr * 100).toFixed(1)}%. Expected value ${ev >= 0 ? '+' : '−'}${Math.abs(ev * 100).toFixed(0)}p per £1, against about ${evS >= 0 ? '+' : '−'}${Math.abs(evS * 100).toFixed(0)}p as singles, but it loses everything far more often.`;
+    }
+    $('slip').after(box);
+  }
+}
+
+function renderFootball(F) {
+  const { rows, rkey, P } = F, played = F.rd.every(m => m.hg != null);
+  const nl = new Set(rows.map(r => r.m.div)).size;
+  $('mhead').textContent = (played ? 'What it would have said' : "This round's matches") + (nl > 1 ? ` · ${nl} leagues` : ' · ' + lgName(rows[0]?.m.div));
+  CARDS = new Map(rows.map(r => [key(r.m), r])); CARDP = P;
+  $('matches').innerHTML = rows.map(r => {
+    const { m, pr, a, stake: st, ou, ouStake } = r;
+    const fH = E.form(ALL, m.home, m.date), fA = E.form(ALL, m.away, m.date);
+    const chips = f => `<span class="fm" aria-label="Last 5: ${f.join(' ')}">${f.map(x => `<i class="${x}">${x}</i>`).join('')}</span>`;
+    let body = '';
+    if (a) {
+      const p = { H: a.probs.H ? a.probs.H.p : P.w * pr.H + (1 - P.w) * a.market.H, D: a.probs.D ? a.probs.D.p : P.w * pr.D + (1 - P.w) * a.market.D, A: a.probs.A ? a.probs.A.p : P.w * pr.A + (1 - P.w) * a.market.A };
+      const s = p.H + p.D + p.A; ['H', 'D', 'A'].forEach(k => p[k] /= s);
+      body += `<div class="bar">${['H', 'D', 'A'].map(k => `<span class="${k}" style="width:${p[k] * 100}%">${p[k] > .12 ? pct(p[k]) : ''}</span>`).join('')}</div>
+      <div class="bar bk" aria-hidden="true">${['H', 'D', 'A'].map(k => `<span class="${k}" style="width:${a.market[k] * 100}%"></span>`).join('')}</div>
+      <div class="bl"><span>Home ${m.odds.H}</span><span>Draw ${m.odds.D}</span><span>Away ${m.odds.A}</span></div>
+      <div class="when">Expected goals ${pr.xgH.toFixed(1)} – ${pr.xgA.toFixed(1)} · Both score ${pct(pr.BTTS)}</div>`;
+      // Price comparison: whichever bookies the loaded file has, best price per outcome highlighted
+      if (m.books) {
+        const bk = BOOKS.filter(([c]) => m.books[c]);
+        const bestOf = k => Math.max(...bk.map(([c]) => m.books[c][k]));
+        body += `<details class="pc"><summary>Compare prices (${bk.length} bookies)</summary><div class="scroll"><table><thead><tr><th>Bookie</th><th>Home</th><th>Draw</th><th>Away</th></tr></thead><tbody>${bk.map(([c, n]) => `<tr><td>${esc(n)}</td>${['H', 'D', 'A'].map(k => `<td${m.books[c][k] === bestOf(k) ? ' class="best"' : ''}>${m.books[c][k]}</td>`).join('')}</tr>`).join('')}${r.sh ? `<tr class="fair"><td>Pinnacle fair odds</td>${['H', 'D', 'A'].map(k => `<td>${r.sh.out[k].fair.toFixed(2)}</td>`).join('')}</tr>` : ''}</tbody></table></div><small>Highlighted: the best price for each outcome.${r.sh ? ' Fair odds are Pinnacle\'s prices with their margin taken out: a price above them is value.' : ''} Paddy Power isn't in these files, so use the price checker below.</small></details>`;
+      }
+      // Goals market line
+      body += ou ? `<div class="goals"><span>Over 2.5 goals: our ${pct(ou.p)} vs bookies ${pct(ou.mk)}</span><span>Over ${m.ou.O} · Under ${m.ou.U}</span></div>`
+        : `<div class="goals"><span>Over 2.5 goals: our ${pct(pr.O25)}</span><span class="mut">No goals odds loaded</span></div>`;
+      if (ou && ou.pick) { const g = ou.pick; body += `<div class="verdict goalv">${ouStake != null ? `Bet <b>${gbp(ouStake)}</b> on` : 'Goals value:'} ${g.side === 'O' ? 'over' : 'under'} 2.5 goals at ${g.o}, edge ${pct(g.edge)}. Take ${Math.ceil((1 + P.thr) / g.p * 100) / 100}+.${ouStake == null ? ' Not in the slip: tick "Goals bets" to include it. This market is untested.' : ' Untested market.'}</div>`; }
+      if (a.pick) { const k = a.pick.side; body += `<div class="verdict">${st != null ? `Bet <b>${gbp(st)}</b> on` : 'Value on'} ${esc(side(m, k))}${k === 'D' ? '' : ' to win'} at ${a.pick.o}. Our chance ${pct(a.pick.p)} vs bookies ${pct(a.probs[k].market)}, an edge of ${pct(a.pick.edge)}. Only bet at ${Math.ceil((1 + P.thr) / a.pick.p * 100) / 100} or better.${a.pick.agree ? ` <span class="agree">Pinnacle agrees: fair odds ${a.pick.agree.fair.toFixed(2)}.</span>` : ''}${st == null ? ' Not in the slip: football is off or it fell outside your most-bets limit.' : ''}${adLink('B365')}</div>`; }
+      else { const best = Object.entries(a.probs).sort((x, y) => y[1].edge - x[1].edge)[0]; body += `<div class="verdict">${best[1].edge > P.thr && best[1].o > P.maxOdds ? `Skipped. ${esc(side(m, best[0]))} at ${best[1].o} looks ${pct(best[1].edge)} over fair, but that's longer than the odds limit (${P.maxOdds}).` : `No value. Best price is ${esc(side(m, best[0]))} at ${best[1].o}, which is ${best[1].edge >= 0 ? 'only ' + pct(best[1].edge) + ' over' : pct(-best[1].edge) + ' under'} fair.`}</div>`; }
+    } else body += `<div class="when">${m.odds ? 'Not enough results yet to rate these teams.' : 'No odds for this match.'}</div>`;
+    // Beat-the-sharp verdict
+    if (r.sh && r.sh.pick) { const s = r.sh.pick; body += `<div class="verdict sharpv"><span class="tag">Beats Pinnacle</span> ${r.shStake != null ? `Bet <b>${gbp(r.shStake)}</b> on` : 'Value on'} ${esc(side(m, s.side))}${s.side === 'D' ? '' : ' to win'} at ${s.o} with ${esc(bookName(s.book))}. Pinnacle's fair odds are ${(1 / s.p).toFixed(2)}, so that's ${(s.edge * 100).toFixed(1)}% over fair. Take ${Math.ceil((1 + +$('sthr').value) / s.p * 100) / 100}+.${r.shStake == null ? ' Not in the slip: "Beat-Pinnacle bets" is off or it fell outside your most-bets limit.' : ''}${adLink(s.book)}</div>`; }
+    else if (r.sh && r.sh.clash) body += `<div class="when">Pinnacle's prices point to ${esc(side(m, r.sh.clash))} instead, so treat this pick with extra care.</div>`;
+    if (m.hg == null && m.live) body += `<div class="res live"><b>${m.live.ht ? 'Half time' : 'Live'} ${m.live.hg}–${m.live.ag}</b> · a few minutes behind</div>`;
+    if (m.hg != null) { const r2 = E.result(m); let t = `Finished ${m.hg}–${m.ag}`, cls = ''; const bet = a && a.pick && st != null ? { k: a.pick.side, o: a.pick.o, s: st } : r.sh && r.sh.pick && r.shStake != null ? { k: r.sh.pick.side, o: r.sh.pick.o, s: r.shStake } : null; if (bet) { const w = r2 === bet.k; cls = w ? 'won' : 'lost'; t += w ? ` · bet won ${sgn(bet.s * bet.o - bet.s)}` : ` · bet lost ${gbp(bet.s)}`; }
+      if (m.close && bet) { const cf = 1 / E.implied(m.close)[bet.k], clv = bet.o / cf - 1; t += ` · kick-off fair odds ${cf.toFixed(2)} (${clv >= 0 ? 'beat it by ' : 'missed by '}${pct(Math.abs(clv))})`; }
+      body += `<div class="res ${cls}">${t}</div>`; }
+    else {
+      if (m.odds || r.sh) {
+        const ck = key(m), ks = MYP.get(ck + '|side') || (a && a.pick && a.pick.side) || (r.sh && r.sh.pick && r.sh.pick.side) || 'H', id = 'pp' + ck.replace(/\W/g, '');
+        body += `<div class="pp" data-ppk="${esc(ck)}"><label for="${id}">Check your bookie's price</label><div class="pprow"><select aria-label="Bet to check" data-ppk="${esc(ck)}">${['H', 'D', 'A'].map(k => `<option value="${k}"${k === ks ? ' selected' : ''}>${esc(k === 'D' ? 'Draw' : side(m, k))}</option>`).join('')}</select><input id="${id}" data-ppk="${esc(ck)}" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.1 or 11/10" value="${esc(MYP.get(ck + '|' + ks) || '')}"></div><output></output><div class="ppad"></div></div>`;
+      }
+      const sel = (t, i) => `<label>${esc(t)} news<select id="n-${i}-${esc(rkey)}" data-team="${esc(t)}">${NEWS.map(([v, l]) => `<option value="${v}"${String((news[rkey] || {})[t] || 0) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+      body += `<div class="news">${sel(m.home, m.home.replace(/\W/g, ''))}${sel(m.away, m.away.replace(/\W/g, ''))}</div>`;
+    }
+    return `<article class="m${(a && a.pick) || (r.sh && r.sh.pick) ? ' pick' : ''}">
+      <div class="when">${dname(m.date)} · ${esc(lgName(m.div))}</div>
+      <div class="tm"><b>${esc(m.home)}</b>${chips(fH)}<b>${esc(m.away)}</b>${chips(fA)}</div>${body}</article>`;
+  }).join('');
+  $('matches').querySelectorAll('.pp').forEach(b => checkPrice(b.dataset.ppk));
+  $('matches').querySelectorAll('select[data-team]').forEach(s => s.onchange = () => { (news[rkey] = news[rkey] || {})[s.dataset.team] = s.value; store.set('vf-news-v1', news); render(); });
+  window.__rows = rows.map(({ m, a, stake: st }) => ({ Date: E.fmt(m.date), League: lgName(m.div), Match: m.home + ' v ' + m.away, 'Odds H/D/A': m.odds ? `${m.odds.H}/${m.odds.D}/${m.odds.A}` : '', Pick: a && a.pick ? side(m, a.pick.side) + ' @ ' + a.pick.o : 'No bet', Stake: st != null ? gbp(st) : '', Result: m.hg != null ? m.hg + '-' + m.ag : '' }));
+}
+
+/* ---------- Races and fields ---------- */
+function toOdds(s) {
+  s = String(s ?? '').trim().toLowerCase(); if (!s) return NaN;
+  if (/^(evs?|evens|evn)$/.test(s)) return 2;
+  const f = s.match(/^(\d+(?:\.\d+)?)\s*[\/-]\s*(\d+(?:\.\d+)?)$/); if (f) return +f[2] > 0 ? 1 + +f[1] / +f[2] : NaN;
+  const d = +s; return d > 1 ? d : NaN;
+}
+const fmtO = o => (Math.round(o * 100) / 100).toString();
+const VIEWS = [['1', 'Same as market'], ['1.2', 'Better than price'], ['1.4', 'Much better'], ['0.8', 'Worse than price'], ['0.5', 'Poor chance']];
+const FIELD_SPORTS = ['Horse racing', 'Greyhounds', 'Golf', 'F1', 'Other race'];
+const TERMS = [['0.25', '1/4'], ['0.2', '1/5'], ['0.1667', '1/6'], ['0.125', '1/8']];
+const uid = () => Math.random().toString(36).slice(2, 8);
+const exRace = () => ({ id: uid(), example: true, name: 'Example: 8-runner handicap hurdle', sport: 'Horse racing', places: 3, frac: 0.2,
+  runners: [['Copper Lane', '3/1'], ['Harbour Mist', '4/1'], ['Tallis Gold', '5/1'], ['Quiet Rebel', '7/1'], ['Moss Bank', '8/1'], ['Kilbride Lad', '12/1'], ['Western Sky', '14/1'], ['Paper Moon', '20/1']].map(([n, o]) => ({ n, o, v: '1', pc: '' })) });
+const exEvent = () => ({ id: uid(), example: true, name: 'Example: heavyweight title fight', sport: 'Boxing', draw: true, sel: [{ n: 'Fighter A', o: '1/2', v: '1', pc: '' }, { n: 'Draw', o: '22/1', v: '1', pc: '' }, { n: 'Fighter B', o: '7/4', v: '1', pc: '' }] });
+let RACES = store.get('vf-races-v1') || [exRace()];
+let EVENTS = store.get('vf-events-v1') || [exEvent()];
+const saveR = () => store.set('vf-races-v1', RACES.map(({ _c, ...r }) => r));
+const saveE = () => store.set('vf-events-v1', EVENTS.map(({ _c, ...e }) => e));
+
+function harville(p, k) {
+  const n = p.length, out = new Array(n).fill(0), used = new Array(n).fill(false);
+  (function rec(prob, depth, rem) {
+    if (depth === k || rem <= 1e-12) return;
+    for (let i = 0; i < n; i++) {
+      if (used[i]) continue;
+      const q = prob * p[i] / rem; if (q < 1e-9) continue;
+      out[i] += q; used[i] = true; rec(q, depth + 1, rem - p[i]); used[i] = false;
+    }
+  })(1, 0, 1);
+  return out;
+}
+function chances(list) { // fair = bookie chance with margin removed; ours = fair adjusted by your view or exact %
+  const inv = list.map(x => 1 / x.o), over = inv.reduce((a, b) => a + b, 0);
+  const fair = inv.map(v => v / over);
+  const fixed = list.map(x => { const v = parseFloat(x.pc); return v > 0 && v < 100 ? v / 100 : null; });
+  const fixedSum = fixed.reduce((s, v) => s + (v || 0), 0);
+  const rest = list.map((x, i) => fixed[i] == null ? fair[i] * (+x.v || 1) : 0), restSum = rest.reduce((a, b) => a + b, 0);
+  const left = Math.max(0, 1 - fixedSum);
+  const ours = list.map((x, i) => fixed[i] != null ? (fixedSum > 1 ? fixed[i] / fixedSum : fixed[i]) : restSum ? rest[i] / restSum * left : 0);
+  return { over, fair, ours };
+}
+function calcRace(r) {
+  const rs = r.runners.map((x, i) => ({ ...x, i, o: toOdds(x.o) })).filter(x => x.o > 1);
+  if (rs.length < 2) return null;
+  const c = chances(rs), k = Math.min(+r.places || 0, rs.length - 1), pl = k > 0 ? harville(c.ours, k) : c.ours.map(() => 0);
+  return { over: c.over, k, rows: rs.map((x, j) => {
+    const po = 1 + (x.o - 1) * r.frac, evW = c.ours[j] * x.o - 1, evP = pl[j] * po - 1;
+    return { i: x.i, n: x.n, o: x.o, po, fair: c.fair[j], p: c.ours[j], pl: pl[j], evW, evEW: k > 0 ? (evW + evP) / 2 : -1 };
+  }) };
+}
+function racePicks(thr) {
+  const out = [];
+  RACES.forEach(r => {
+    r._c = calcRace(r); if (!r._c) return;
+    r._c.rows.forEach(z => {
+      z.pick = null; z.stake = null;
+      const ew = z.evEW > z.evW, ev = ew ? z.evEW : z.evW;
+      if (ev > thr && z.p > 0.01) {
+        const oe = ew ? (z.o + z.po) / 2 : z.o;
+        z.pick = { ew, edge: ev, kelly: ev / (oe - 1), o: z.o, p: z.p, po: z.po };
+        if (!r.example) out.push({ sport: r.sport, sub: r.name || 'Race', label: (z.n || 'Runner') + (ew ? ' each way' : ' to win'), o: z.o, pick: z.pick, z, res: null });
+      }
+    });
+  });
+  return out;
+}
+const opts = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('');
+function raceForm() {
+  $('races').innerHTML = RACES.map((r, ri) => `<article class="rc" data-ri="${ri}">
+    ${r.example ? '<div><span class="tag">Example</span> <small class="mut">Made-up runners. Edit it, or remove it and add your own race; examples never go in the slip.</small></div>' : ''}
+    <div class="rh"><input id="rn-${r.id}" data-rf="name" value="${esc(r.name)}" aria-label="Race name" placeholder="Race name, e.g. 3:15 Kempton">
+      <label>Sport<select id="rs-${r.id}" data-rf="sport">${opts(FIELD_SPORTS.map(s => [s, s]), r.sport)}</select></label>
+      <label>Places paid<select id="rp-${r.id}" data-rf="places">${opts([['0', 'Win only'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['8', '8'], ['10', '10']], r.places)}</select></label>
+      <label>Each-way terms<select id="rt-${r.id}" data-rf="frac">${opts(TERMS, r.frac)}</select></label>
+      <button class="x" data-delrace aria-label="Remove this race">Remove race</button></div>
+    <div class="scroll"><table class="rt"><thead><tr><th>Runner</th><th>Odds</th><th>Your view</th><th>Your %</th><th>Fair</th><th>Ours</th><th>Place</th><th>Verdict</th><th></th></tr></thead><tbody>
+    ${r.runners.map((x, i) => `<tr data-i="${i}"><td><input class="nm" id="r-${r.id}-${i}-n" data-f="n" value="${esc(x.n)}" aria-label="Runner name"></td>
+      <td><input id="r-${r.id}-${i}-o" data-f="o" value="${esc(x.o)}" aria-label="Odds" placeholder="5/1" style="width:80px"></td>
+      <td><select id="r-${r.id}-${i}-v" data-f="v" aria-label="Your view">${opts(VIEWS, x.v)}</select></td>
+      <td><input id="r-${r.id}-${i}-pc" data-f="pc" value="${esc(x.pc || '')}" aria-label="Your exact chance in percent" inputmode="decimal" style="width:64px"></td>
+      <td class="o-fair"></td><td class="o-win"></td><td class="o-pl"></td><td class="o-v"></td><td><button class="x" data-del aria-label="Remove runner">×</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="rf"><button data-add>Add runner</button><span class="o-over mut"></span></div></article>`).join('') || '<p class="mut">No races yet.</p>';
+}
+function updateRaceOut() {
+  document.querySelectorAll('#races .rc').forEach(el => {
+    const r = RACES[+el.dataset.ri], c = r && r._c;
+    el.querySelector('.o-over').textContent = c ? `Bookie margin ${pct(c.over - 1)} · ${c.k ? `each way pays ${c.k} place${c.k > 1 ? 's' : ''} at ${(TERMS.find(t => Math.abs(+t[0] - r.frac) < 1e-3) || [, ''])[1]} odds` : 'win only'}` : 'Add at least two runners with odds.';
+    el.querySelectorAll('tbody tr').forEach(tr => {
+      const z = c && c.rows.find(q => q.i === +tr.dataset.i), cell = s => tr.querySelector(s);
+      if (!z) { ['.o-fair', '.o-win', '.o-pl', '.o-v'].forEach(s => cell(s).textContent = ''); return; }
+      cell('.o-fair').textContent = pct(z.fair); cell('.o-win').textContent = pct(z.p); cell('.o-pl').textContent = c.k ? pct(z.pl) : '—';
+      const best = Math.max(z.evW, z.evEW);
+      cell('.o-v').innerHTML = z.pick ? `<span class="val">${z.stake != null ? gbp(z.stake) + ' ' : ''}${z.pick.ew ? 'each way' : 'win'}</span> +${pct(z.pick.edge)}` : `<span class="mut">${best >= 0 ? 'Only +' + pct(best) : pct(-best) + ' under fair'}</span>`;
+    });
+  });
+}
+
+/* ---------- Fights and head-to-heads ---------- */
+const H2H_SPORTS = ['Boxing', 'UFC / MMA', 'Tennis', 'Darts', 'Snooker', 'NFL', 'NBA', 'Rugby', 'Cricket', 'Other'];
+function eventPicks(thr) {
+  const out = [];
+  EVENTS.forEach(e => {
+    const sel = e.sel.map((x, i) => ({ ...x, i, o: toOdds(x.o) })).filter(x => x.o > 1);
+    e._c = null; if (sel.length < 2) return;
+    const c = chances(sel);
+    e._c = { over: c.over, rows: sel.map((x, j) => ({ i: x.i, n: x.n, o: x.o, fair: c.fair[j], p: c.ours[j], ev: c.ours[j] * x.o - 1, stake: null, pick: null })) };
+    const best = e._c.rows.reduce((a, b) => b.ev > a.ev ? b : a);
+    if (best.ev > thr) {
+      best.pick = { edge: best.ev, kelly: best.ev / (best.o - 1), o: best.o, p: best.p };
+      if (!e.example) out.push({ sport: e.sport, sub: e.name || 'Event', label: (best.n || 'Selection') + (/^draw$/i.test(best.n) ? '' : ' to win'), o: best.o, pick: best.pick, z: best, res: null });
+    }
+  });
+  return out;
+}
+function eventForm() {
+  $('events').innerHTML = EVENTS.map((e, ei) => `<article class="rc" data-ei="${ei}">
+    ${e.example ? '<div><span class="tag">Example</span> <small class="mut">Made-up fight and prices. Edit it, or remove it and add your own; examples never go in the slip.</small></div>' : ''}
+    <div class="rh"><input id="en-${e.id}" data-ef="name" value="${esc(e.name)}" aria-label="Event name" placeholder="Event, e.g. Smith v Jones">
+      <label>Sport<select id="es-${e.id}" data-ef="sport">${opts(H2H_SPORTS.map(s => [s, s]), e.sport)}</select></label>
+      <label class="chk"><input type="checkbox" id="ed-${e.id}" data-ef="draw"${e.draw ? ' checked' : ''}> Draw is a bet</label>
+      <button class="x" data-delev aria-label="Remove this event">Remove</button></div>
+    <div class="scroll"><table class="rt" style="min-width:640px"><thead><tr><th>Selection</th><th>Odds</th><th>Your view</th><th>Your %</th><th>Fair</th><th>Ours</th><th>Verdict</th></tr></thead><tbody>
+    ${e.sel.map((x, i) => `<tr data-i="${i}"><td><input class="nm" id="e-${e.id}-${i}-n" data-f="n" value="${esc(x.n)}" aria-label="Selection name"></td>
+      <td><input id="e-${e.id}-${i}-o" data-f="o" value="${esc(x.o)}" aria-label="Odds" placeholder="6/4" style="width:80px"></td>
+      <td><select id="e-${e.id}-${i}-v" data-f="v" aria-label="Your view">${opts(VIEWS, x.v)}</select></td>
+      <td><input id="e-${e.id}-${i}-pc" data-f="pc" value="${esc(x.pc || '')}" aria-label="Your exact chance in percent" inputmode="decimal" style="width:64px"></td>
+      <td class="o-fair"></td><td class="o-win"></td><td class="o-v"></td></tr>`).join('')}
+    </tbody></table></div><span class="o-over mut" style="font-size:14px"></span></article>`).join('') || '<p class="mut">No events yet.</p>';
+}
+function updateEventOut() {
+  document.querySelectorAll('#events .rc').forEach(el => {
+    const e = EVENTS[+el.dataset.ei], c = e && e._c;
+    el.querySelector('.o-over').textContent = c ? `Bookie margin ${pct(c.over - 1)}` : 'Add odds for at least two selections.';
+    el.querySelectorAll('tbody tr').forEach(tr => {
+      const z = c && c.rows.find(q => q.i === +tr.dataset.i), cell = s => tr.querySelector(s);
+      if (!z) { ['.o-fair', '.o-win', '.o-v'].forEach(s => cell(s).textContent = ''); return; }
+      cell('.o-fair').textContent = pct(z.fair); cell('.o-win').textContent = pct(z.p);
+      cell('.o-v').innerHTML = z.pick ? `<span class="val">${z.stake != null ? gbp(z.stake) + ' ' : ''}win</span> +${pct(z.pick.edge)}` : `<span class="mut">${z.ev >= 0 ? 'Only +' + pct(z.ev) : pct(-z.ev) + ' under fair'}</span>`;
+    });
+  });
+}
+
+function bindTable(root, list, rowKey, fieldKey, arrName, save, rebuild) {
+  root.addEventListener('input', ev => {
+    const card = ev.target.closest('.rc'); if (!card) return;
+    const item = list()[+card.dataset[rowKey]]; if (!item) return;
+    const tr = ev.target.closest('tr'), f = ev.target.dataset.f, rf = ev.target.dataset[fieldKey];
+    if (tr && f) item[arrName][+tr.dataset.i][f] = ev.target.value;
+    else if (rf === 'draw') {
+      item.draw = ev.target.checked;
+      if (item.draw && item.sel.length === 2) item.sel.splice(1, 0, { n: 'Draw', o: '', v: '1', pc: '' });
+      if (!item.draw && item.sel.length === 3) item.sel.splice(1, 1);
+      delete item.example; save(); rebuild(); render(); return;
+    } else if (rf) item[rf] = rf === 'places' || rf === 'frac' ? +ev.target.value : ev.target.value;
+    else return;
+    if (item.example && ev.type === 'input' && ev.target.tagName === 'SELECT') { delete item.example; save(); rebuild(); render(); return; }
+    if (item.example) { delete item.example; card.querySelector('.tag')?.parentElement.remove(); }
+    save(); render();
+  });
+}
+bindTable($('races'), () => RACES, 'ri', 'rf', 'runners', saveR, raceForm);
+bindTable($('events'), () => EVENTS, 'ei', 'ef', 'sel', saveE, eventForm);
+$('races').addEventListener('click', ev => {
+  const card = ev.target.closest('.rc'); if (!card) return; const r = RACES[+card.dataset.ri];
+  if (ev.target.closest('[data-add]')) r.runners.push({ n: '', o: '', v: '1', pc: '' });
+  else if (ev.target.closest('[data-del]')) r.runners.splice(+ev.target.closest('tr').dataset.i, 1);
+  else if (ev.target.closest('[data-delrace]')) RACES.splice(+card.dataset.ri, 1);
+  else return;
+  saveR(); raceForm(); render();
+});
+$('events').addEventListener('click', ev => {
+  const card = ev.target.closest('.rc'); if (!card || !ev.target.closest('[data-delev]')) return;
+  EVENTS.splice(+card.dataset.ei, 1); saveE(); eventForm(); render();
+});
+$('addRace').onclick = () => { RACES.push({ id: uid(), name: '', sport: 'Horse racing', places: 3, frac: 0.2, runners: Array.from({ length: 4 }, () => ({ n: '', o: '', v: '1', pc: '' })) }); saveR(); raceForm(); render(); const c = document.querySelectorAll('#races .rc'); c[c.length - 1]?.querySelector('input')?.focus(); };
+$('addEvent').onclick = () => { EVENTS.push({ id: uid(), name: '', sport: 'Boxing', draw: false, sel: [{ n: '', o: '', v: '1', pc: '' }, { n: '', o: '', v: '1', pc: '' }] }); saveE(); eventForm(); render(); const c = document.querySelectorAll('#events .rc'); c[c.length - 1]?.querySelector('input')?.focus(); };
+
+/* ---------- Price checker on each match card ---------- */
+function fairFor(r, k) {
+  if (r.sh) return { p: r.sh.out[k].p, src: "Pinnacle's fair odds", thr: +$('sthr').value };
+  const P = CARDP;
+  if (r.a && r.pr) { const mk = r.a.market, raw = ['H', 'D', 'A'].map(j => P.w * r.pr[j] + (1 - P.w) * mk[j]), s = raw[0] + raw[1] + raw[2]; return { p: raw['HDA'.indexOf(k)] / s, src: 'our fair odds', thr: P.thr }; }
+  return { p: E.implied(r.m.odds)[k], src: "the market's fair odds", thr: P.thr };
+}
+function checkPrice(ck, fromSide) {
+  const r = CARDS.get(ck), box = [...document.querySelectorAll('#matches .pp')].find(b => b.dataset.ppk === ck); if (!r || !box) return;
+  const sel = box.querySelector('select'), inp = box.querySelector('input'), out = box.querySelector('output'), k = sel.value;
+  MYP.set(ck + '|side', k);
+  if (fromSide) inp.value = MYP.get(ck + '|' + k) || '';
+  const raw = inp.value.trim(); if (raw) MYP.set(ck + '|' + k, raw); else MYP.delete(ck + '|' + k);
+  const f = fairFor(r, k), fair = (1 / f.p).toFixed(2), need = Math.ceil((1 + f.thr) / f.p * 100) / 100, o = toOdds(raw);
+  out.className = '';
+  if (!raw) out.textContent = `Fair odds ${fair} (${f.src}). Worth a bet at ${need} or more.`;
+  else if (!(o > 1)) out.textContent = 'Type odds like 2.1 or 11/10.';
+  else { const e = f.p * o - 1; out.className = e > f.thr ? 'yes' : 'no';
+    out.textContent = e > f.thr ? `Yes: ${+o.toFixed(2)} is ${pct(e)} over ${f.src} (${fair}).` : `No: ${f.src} are ${fair}${e > 0 ? `, so that's only ${pct(e)} over` : ''}. You'd want ${need} or more.`; }
+}
+$('matches').addEventListener('input', e => { const t = e.target; if (t.dataset.ppk && !t.dataset.team) checkPrice(t.dataset.ppk, t.tagName === 'SELECT'); });
+
+function showTab() {
+  const h = location.hash.slice(1), sec = h.startsWith('guide-') ? h : null;
+  const tab = sec ? 'guide' : ['racing', 'fights', 'matched', 'record', 'guide'].includes(h) ? h : 'football';
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'p-' + tab);
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (tab === 'football') draw();
+  if (tab === 'record') setTimeout(drawRecord);
+  if (sec && $(sec)) { $(sec).open = true; $(sec).scrollIntoView(); }
+}
+addEventListener('hashchange', showTab);
+
+/* ---------- Matched betting calculator ---------- */
+// Lay stake that makes both outcomes equal: qualifying B·Ob/(Ol−c); free bet SNR B·(Ob−1)/(Ol−c); free bet SR B·Ob/(Ol−c)
+function matched() {
+  const type = document.querySelector('input[name=mbtype]:checked').value;
+  const B = Math.max(0, +$('mbstake').value || 0), Ob = toOdds($('mbback').value), Ol = toOdds($('mblay').value), c = Math.min(Math.max(+$('mbcomm').value || 0, 0), 20) / 100;
+  store.set('vf-mbcomm-v1', $('mbcomm').value);
+  const show = (id, t) => $(id).textContent = t, warn = [];
+  if (!(B > 0) || !(Ob > 1) || !(Ol > 1)) {
+    show('mblaystake', '—'); show('mbliab', 'Enter a stake and both odds (e.g. 3.0 or 2/1).'); ['mbpb', 'mbpl', 'mbret'].forEach(i => show(i, '')); show('mbwarn', ''); return;
+  }
+  const back = type === 'snr' ? Ob - 1 : Ob, L = B * back / (Ol - c), liab = L * (Ol - 1);
+  const pBack = type === 'q' ? B * (Ob - 1) - liab : B * (Ob - 1) + (type === 'sr' ? B : 0) - liab;
+  const pLay = L * (1 - c) - (type === 'q' ? B : 0);
+  show('mbhead', 'Lay this much on the exchange');
+  show('mblaystake', '£' + L.toFixed(2) + ' at ' + fmtO(Ol));
+  show('mbliab', `Your liability (money you need in the exchange): £${liab.toFixed(2)}`);
+  show('mbpb', sgn(+pBack.toFixed(2))); show('mbpl', sgn(+pLay.toFixed(2)));
+  $('mbretrow').hidden = type === 'q';
+  if (type !== 'q') show('mbret', `${Math.round(Math.min(pBack, pLay) / B * 100)}% (${gbp(+Math.min(pBack, pLay).toFixed(2))})`);
+  if (Ol < Ob) warn.push('Lay odds are below the back odds: double-check them, as this is unusual.');
+  if (Ol - Ob > 0.5 && Ol / Ob > 1.15) warn.push('The lay odds are a long way above the back odds, so this costs more than usual. A closer match is cheaper.');
+  if (type === 'q' && Math.min(pBack, pLay) < -B * 0.1) warn.push('This qualifying bet loses over 10% of the stake. Look for closer odds.');
+  show('mbwarn', warn.join(' '));
+}
+{ const saved = store.get('vf-mbcomm-v1'); if (saved != null && $('mbcomm').value === '2') $('mbcomm').value = saved; }
+$('mbform').addEventListener('input', matched); $('mbform').addEventListener('change', matched);
+$('mbform').addEventListener('submit', e => e.preventDefault());
+matched();
+
+let SERIES = [];
+function renderBacktest(stake, Pnow, preds) {
+  const learn = $('learn').checked;
+  const byR = {}; preds.filter(x => x.model).forEach(x => (byR[x.round] = byR[x.round] || []).push(x));
+  const rounds = Object.keys(byR).map(Number).sort((a, b) => a - b);
+  const s = [{ name: 'Value finder', c: 'light-dark(#257de0,#338ced)', v: [0] }, { name: '£' + (stake / 4).toFixed(2).replace(/\.00$/, '') + ' on each of 4 favourites', c: 'light-dark(#f47230,#e76624)', v: [0] }, { name: '4-fold of favourites', c: 'light-dark(#00b894,#00a888)', v: [0] }];
+  const tbl = []; let st = 0, rt = 0, nb = 0, nw = 0, fs = 0, fr = 0;
+  rounds.forEach(r => {
+    const rp = byR[r], start = rp[0].m.date;
+    const P = learn ? memo(['L', PREDS.length, chosenDivs().join(), +start, stake, Pnow.maxBets].join('|'), () => E.learn(preds, start, stake, Pnow.maxBets)).P : Pnow;
+    const b = E.backtest(rp, P, stake, 0);
+    st += b.staked; rt += b.ret; nb += b.bets; nw += b.wins;
+    const fav = rp.filter(x => x.m.odds).map(x => { const k = x.m.odds.H <= x.m.odds.A ? 'H' : 'A'; return { o: x.m.odds[k], w: E.result(x.m) === k }; }).sort((a, c) => a.o - c.o).slice(0, 4);
+    const singles = fav.reduce((q, f) => q + (f.w ? stake / 4 * f.o : 0), 0) - stake;
+    const acc = (fav.every(f => f.w) ? stake * fav.reduce((q, f) => q * f.o, 1) : 0) - stake;
+    fs += stake; fr += singles + stake;
+    s[0].v.push(s[0].v.at(-1) + b.ret - b.staked); s[1].v.push(s[1].v.at(-1) + singles); s[2].v.push(s[2].v.at(-1) + acc);
+    tbl.push([dname(start), b.bets, gbp(b.staked), gbp(b.ret), sgn(b.ret - b.staked), sgn(singles), sgn(acc)]);
+  });
+  SERIES = { s, labels: ['Start'].concat(rounds.map(r => dname(byR[r][0].m.date))) };
+  const prof = rt - st, accT = s[2].v.at(-1), sinT = s[1].v.at(-1);
+  $('btHead').textContent = `Value bets made ${sgn(prof)} over this season and last; backing favourites ${sinT < 0 ? 'lost ' + gbp(-sinT) : 'made ' + sgn(sinT)}`;
+  $('btSub').textContent = `${rounds.length} weeks from ${SERIES.labels[1]}${chosenDivs().length > 1 ? ' across ' + chosenDivs().length + ' leagues' : ''}, up to ${gbp(stake)} a week and ${Pnow.maxBets} bets, each week using only results known before it. ${nw} of ${nb} value bets won. They're mostly underdogs, so one or two winners decide the total. ${learn ? 'Settings were re-learned each week from earlier weeks only.' : 'Your current settings applied to every week.'} Favourites: the 4 shortest prices each week.`;
+  $('kpis').innerHTML = [['Value finder', prof, `${pct(st ? prof / st : 0)} return on stake`], ['£' + (stake / 4).toFixed(2).replace(/\.00$/, '') + ' singles on favourites', sinT, `${gbp(fs)} staked`], ['4-fold of favourites', accT, `${gbp(fs)} staked`]].map(([n, v, sub]) => `<div><small>${esc(n)}</small><b class="${v >= 0 ? 'pos' : 'neg'}">${sgn(v)}</b><small>${sub}</small></div>`).join('');
+  $('leg').innerHTML = s.map(x => `<span><i style="background:${x.c}"></i>${esc(x.name)}</span>`).join('');
+  $('rtable').innerHTML = '<thead><tr><th>Week of</th><th>Bets</th><th>Staked</th><th>Returned</th><th>Value P/L</th><th>Singles P/L</th><th>4-fold P/L</th></tr></thead><tbody>' + tbl.map(r => '<tr>' + r.map(c => `<td>${esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  draw();
+}
+
+const svg = $('chart');
+function draw() {
+  if (!SERIES.s) return;
+  const W = svg.clientWidth || 600, H = 300, L = 56, R = 16, T = 12, B = 28;
+  const all = SERIES.s.flatMap(x => x.v), lo = Math.min(0, ...all), hi = Math.max(0, ...all), n = SERIES.labels.length;
+  const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4 || 1))), tickStep = [1, 2, 5, 10].map(k => k * step).find(k => (hi - lo) / k <= 6);
+  const y0 = Math.floor(lo / tickStep) * tickStep, y1 = Math.ceil(hi / tickStep) * tickStep;
+  const X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (y1 - v) / (y1 - y0 || 1);
+  let g = `<g font-size="12" fill="var(--mut)">`;
+  for (let v = y0; v <= y1 + 1e-9; v += tickStep) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v === 0 ? 'stroke-width="2" stroke="var(--mut)"' : ''}/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${sgn(v).replace('.00', '')}</text>`;
+  const every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 90)));
+  SERIES.labels.forEach((l, i) => { if ((i % every === 0 && n - 1 - i >= every * 0.7) || i === n - 1) g += `<text x="${X(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(l)}</text>`; });
+  g += '</g>' + SERIES.s.map(x => `<polyline fill="none" stroke="${x.c}" stroke-width="2.5" stroke-linejoin="round" points="${x.v.map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/><circle cx="${X(n - 1)}" cy="${Y(x.v.at(-1))}" r="4" fill="${x.c}" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  g += `<line id="xh" y1="${T}" y2="${H - B}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g;
+  svg.onpointermove = e => {
+    const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - L) / ((W - L - R) / (n - 1)))));
+    const xh = svg.querySelector('#xh'); xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('visibility', 'visible');
+    const tip = $('tip'); tip.innerHTML = `<b>${esc(SERIES.labels[i])}</b><br>` + SERIES.s.map(x => `${esc(x.name)}: ${sgn(x.v[i])}`).join('<br>');
+    tip.style.display = 'block'; const left = X(i) + 12; tip.style.left = Math.min(left, W - tip.offsetWidth) + 'px'; tip.style.top = '40px';
+  };
+  svg.onpointerleave = () => { $('tip').style.display = 'none'; const xh = svg.querySelector('#xh'); if (xh) xh.setAttribute('visibility', 'hidden'); };
+}
+const ro = new ResizeObserver(draw); ro.observe(svg);
+
+function refreshData(extra, msg) {
+  ALL = merge(ALL, extra); PREDS = E.walkForward(ALL, {}); MEMO.clear();
+  const saved = revive(store.get('vf-extra-v1') || []); store.set('vf-extra-v1', merge(saved, extra));
+  $('msg').textContent = msg; fillLeagues(); fillTeams(); info(); render();
+}
+function parseCSV(text) {
+  const lines = text.replace(/\r/g, '').trim().split('\n'), hdr = lines.shift().replace(/^\uFEFF/, '').split(',');
+  const ix = n => hdr.indexOf(n), out = [];
+  lines.forEach(l => {
+    const c = l.split(','), g = n => ix(n) >= 0 ? c[ix(n)] : '';
+    const div = g('Div') || 'E0'; if (g('Div') && !LEAGUES[div]) return;
+    const h = g('HomeTeam'), a = g('AwayTeam'); if (!h || !a || !g('Date')) return;
+    const o = k => +(g('B365' + k) || g('Avg' + k) || g('PS' + k) || g('Max' + k)) || null;
+    const odds = o('H') && o('D') && o('A') ? { H: o('H'), D: o('D'), A: o('A') } : null;
+    const hg = g('FTHG'), ag = g('FTAG');
+    // Other bookies' 1X2 prices for the price comparison (whichever columns the file has)
+    const books = {};
+    BOOKS.forEach(([code]) => { const H = +g(code + 'H'), D = +g(code + 'D'), A = +g(code + 'A'); if (H > 1 && A > 1) books[code] = { H, D, A }; });
+    // Over/under 2.5 goals: Bet365 first, then market average, then Pinnacle
+    const ouO = +(g('B365>2.5') || g('Avg>2.5') || g('P>2.5')) || null, ouU = +(g('B365<2.5') || g('Avg<2.5') || g('P<2.5')) || null;
+    const ouMax = +g('Max>2.5') || null, ouMaxU = +g('Max<2.5') || null;
+    // Closing (kick-off) prices: Pinnacle first, as the sharpest, then market average, then Bet365
+    const cl = pre => { const H = +g(pre + 'CH'), D = +g(pre + 'CD'), A = +g(pre + 'CA'); return H > 1 && D > 1 && A > 1 ? { H, D, A } : null; };
+    const close = cl('PS') ? { ...cl('PS'), src: 'Pinnacle' } : cl('Avg') ? { ...cl('Avg'), src: 'average' } : cl('B365') ? { ...cl('B365'), src: 'Bet365' } : undefined;
+    const clOU = ['PC', 'AvgC', 'B365C'].map(p => [+g(p + '>2.5'), +g(p + '<2.5')]).find(([o, u]) => o > 1 && u > 1);
+    out.push({ div, date: E.parseDate(g('Date')), home: h, away: a, hg: hg === '' ? null : +hg, ag: ag === '' ? null : +ag, odds,
+      books: Object.keys(books).length ? books : undefined, ou: ouO > 1 && ouU > 1 ? { O: ouO, U: ouU, maxO: ouMax, maxU: ouMaxU } : undefined,
+      close, closeOU: clOU ? { O: clOU[0], U: clOU[1] } : undefined });
+  });
+  return out;
+}
+function readFile(input) {
+  const fs = [...input.files]; if (!fs.length) return;
+  Promise.all(fs.map(f => f.text().then(t => ({ f, m: parseCSV(t) })))).then(res => {
+    const m = res.flatMap(r => r.m), names = res.map(r => r.f.name).join(' and ');
+    input.value = '';
+    if (!m.length) { $('msg').textContent = 'No league rows found in ' + names + '.'; return; }
+    const per = {}; m.forEach(x => per[x.div] = (per[x.div] || 0) + 1);
+    refreshData(m, `Loaded ${m.length} rows from ${names}: ` + Object.entries(per).map(([d, n]) => `${lgName(d)} ${n}`).join(', ') + '.');
+    location.hash = 'football';
+  });
+}
+$('fres').onchange = () => readFile($('fres'));
+function teams() { const d = $('aleague').value || 'E0'; return [...new Set(ALL.filter(m => m.div === d).flatMap(m => [m.home, m.away]))].sort(); }
+function fillLeagues() {
+  const ds = divs(), cura = $('aleague').value, all = !ds.some(d => SEL.has(d));
+  $('lglist').innerHTML = `<label class="chk"><input type="checkbox" id="lg-all" data-all${all ? ' checked' : ''}> All leagues (${ds.length})</label>` +
+    ds.map(d => `<label class="chk"><input type="checkbox" id="lg-${esc(d)}" data-div="${esc(d)}"${!all && SEL.has(d) ? ' checked' : ''}> ${esc(lgName(d))}</label>`).join('');
+  const ch = chosenDivs();
+  $('lgsum').textContent = all ? `All leagues (${ds.length})` : ch.length === 1 ? lgName(ch[0]) : ch.length + ' leagues: ' + ch.map(lgName).join(', ');
+  $('aleague').innerHTML = ds.map(d => `<option value="${esc(d)}">${esc(lgName(d))}</option>`).join('');
+  $('aleague').value = ds.includes(cura) ? cura : ds[0];
+  $('dl').innerHTML = Object.entries(LEAGUES).map(([d, n]) => `<a href="https://www.football-data.co.uk/mmz4281/2627/${d}.csv">${esc(n)}</a>`).join('');
+}
+$('aleague').addEventListener('change', () => fillTeams());
+$('lglist').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.all != null) SEL = new Set(); // "All leagues" clears the picks
+  else if (t.dataset.div) { if (t.checked) SEL.add(t.dataset.div); else SEL.delete(t.dataset.div); }
+  store.set('vf-leagues-v1', [...SEL]); fillLeagues(); render();
+});
+addEventListener('click', e => { const dd = $('lgdd'); if (dd.open && !dd.contains(e.target)) dd.open = false; }); // close the list when tapping elsewhere
+function fillTeams() { const o = teams().map(t => `<option>${esc(t)}</option>`).join(''); ['ahome', 'aaway'].forEach(id => { const v = $(id).value; $(id).innerHTML = o; if (v) $(id).value = v; }); if (!$('aaway').value || $('aaway').value === $('ahome').value) $('aaway').selectedIndex = 1; }
+$('addbtn').onclick = () => {
+  const h = $('ahome').value, a = $('aaway').value, o = ['ao1', 'aoX', 'ao2'].map(id => +$(id).value);
+  if (h === a) { $('msg').textContent = 'Pick two different teams.'; return; }
+  if (!$('adate').value || o.some(x => !(x > 1))) { $('msg').textContent = 'Add a date and all three odds (decimal, e.g. 2.50).'; return; }
+  refreshData([{ div: $('aleague').value || 'E0', date: E.parseDate($('adate').value), home: h, away: a, hg: null, ag: null, odds: { H: o[0], D: o[1], A: o[2] } }], `Added ${h} v ${a}.`);
+  ['ao1', 'aoX', 'ao2'].forEach(id => $(id).value = '');
+};
+$('reset').onclick = () => { store.del('vf-extra-v1'); ALL = parseBuiltin(BUILTIN); PREDS = E.walkForward(ALL, {}); MEMO.clear(); $('msg').textContent = 'Back to the built-in data.'; fillLeagues(); fillTeams(); info(); render(); };
+function info() { const p = ALL.filter(m => m.hg != null), u = ALL.filter(m => m.hg == null); $('dataInfo').textContent = `Holding ${p.length} results in ${divs().length} league${divs().length === 1 ? '' : 's'} (${divs().map(lgName).join(', ')}; latest ${p.length ? dname(p.at(-1).date) : '—'}) and ${u.length} upcoming fixture${u.length === 1 ? '' : 's'}. Built in: Premier League only. Uploads stay in this browser only.`; }
+
+['maxbets', 'date', 'stake', 'scope', 'learn', 'w', 'thr', 'sthr', 'maxodds', 'draws', 'incF', 'incR', 'incO', 'incS', 'incG', 'acca'].forEach(id => $(id).addEventListener('input', render));
+
+/* ---------- Pick record: shared with viewers, only the owner writes ---------- */
+const recProfit = r => r.res === 'won' ? (r.ew ? r.stake / 2 * (r.odds - 1) + r.stake / 2 * (r.po - 1) : r.stake * (r.odds - 1))
+  : r.res === 'placed' ? r.stake / 2 * (r.po - 1) - r.stake / 2 : r.res === 'lost' ? -r.stake : 0;
+const recId = x => (x.m ? [E.fmt(x.m.date), x.m.div, x.m.home, x.m.away, x.goals ? 'OU' + x.side : x.side] : [todayStr, x.sport, x.sub, x.label]).join('_').replace(/[^A-Za-z0-9]+/g, '-').slice(0, 180);
+const recMsg = t => { $('recmsg').textContent = t; };
+const denied = e => /permission|denied|forbidden|not allowed|403|level/i.test(String(e && (e.code || e.message || e)));
+function recRows() { return REC ? [...REC.values()].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.savedAt - a.savedAt) : []; }
+function drawRecord() {
+  const rows = recRows(), done = rows.filter(r => r.res && r.res !== 'void'), staked = done.reduce((s, r) => s + r.stake, 0), profit = done.reduce((s, r) => s + recProfit(r), 0);
+  const wins = done.filter(r => r.res === 'won' || r.res === 'placed').length;
+  const withC = rows.filter(r => typeof r.clv === 'number'), avgC = withC.length ? withC.reduce((s, r) => s + r.clv, 0) / withC.length : 0;
+  const k = (l, v, c = '') => `<div class="kpi"><span>${l}</span><b class="${c}">${v}</b></div>`;
+  if (REC == null && RECOFF) { $('reckpis').innerHTML = ''; $('recchart').innerHTML = `<p class="mut" style="margin:8px">${esc(RECOFF)}</p>`; $('recbody').innerHTML = ''; return; }
+  $('reckpis').innerHTML = REC == null ? k('Record', 'Loading') :
+    k('Bets settled', done.length + (rows.length > done.length ? ` <small class="mut" style="font-size:15px">+${rows.length - done.length} open</small>` : ''))
+    + k('Profit', sgn(profit), profit > 0 ? 'up' : profit < 0 ? 'down' : '') + k('Return on stakes', staked ? (profit >= 0 ? '+' : '−') + Math.abs(profit / staked * 100).toFixed(1) + '%' : '–') + k('Won or placed', done.length ? pct(wins / done.length) : '–')
+    + (withC.length ? k('Beat the kick-off price', pct(withC.filter(r => r.clv > 0).length / withC.length)) + k('Average price edge (CLV)', (avgC >= 0 ? '+' : '−') + Math.abs(avgC * 100).toFixed(1) + '%', avgC > 0 ? 'up' : avgC < 0 ? 'down' : '') : '');
+  // Running profit line, oldest first
+  const seq = done.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.savedAt - b.savedAt);
+  if (seq.length < 2) $('recchart').innerHTML = `<p class="mut" style="margin:8px">${REC == null ? 'Loading the record…' : rows.length ? 'The running-profit chart appears once two bets have settled.' : 'No picks saved yet. Save a slip before kick-off and it will appear here.'}</p>`;
+  else {
+    let run = 0; const pts = [0, ...seq.map(r => run += recProfit(r))];
+    const W = 600, H = 200, lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), sp = hi - lo || 1;
+    const x = i => 40 + i / (pts.length - 1) * (W - 50), y = v => 12 + (hi - v) / sp * (H - 30);
+    const line = pts.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+    const end = pts[pts.length - 1];
+    $('recchart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Running profit after ${seq.length} bets: ${sgn(end)}">
+      <line x1="40" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>
+      <text x="34" y="${y(0) + 4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">£0</text>
+      <path d="${line}" fill="none" stroke="${end >= 0 ? 'var(--win)' : 'var(--lose)'}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <circle cx="${x(pts.length - 1)}" cy="${y(end)}" r="4" fill="${end >= 0 ? 'var(--win)' : 'var(--lose)'}"/></svg>`;
+  }
+  $('recbody').innerHTML = rows.map(r => {
+    const open = !r.res, p = recProfit(r);
+    const btns = open && r.kind === 'other' ? `<span class="recbtns">${['won', ...(r.ew ? ['placed'] : []), 'lost', 'void'].map(v => `<button data-rec="${esc(r.id)}" data-res="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</span>` : '';
+    return `<tr><td>${esc(new Date(r.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }))}</td>
+      <td><b>${esc(r.label)}</b><br><small class="mut">${esc(r.sport)} · ${esc(r.sub)}${r.book ? ' · ' + esc(r.book) : ''}${r.method === 'pinnacle' ? ' · beat Pinnacle' : r.method === 'both' ? ' · model + Pinnacle' : ''}${r.date && r.kind !== 'other' ? ' · ' + esc(dname(new Date(r.date))) : ''}</small></td>
+      <td>${esc(r.odds)}</td><td>${gbp(r.stake)}</td>
+      <td>${open ? (btns || '<span class="mut">Waiting</span>') : `<span class="${r.res === 'lost' ? 'lost' : r.res === 'void' ? '' : 'won'}">${esc(r.res[0].toUpperCase() + r.res.slice(1))}</span>`}</td>
+      <td>${open ? '' : sgn(p)}${typeof r.clv === 'number' ? `<br><small class="${r.clv > 0 ? 'won' : 'lost'}" title="Fair kick-off odds ${esc(r.closeFair)}">CLV ${r.clv >= 0 ? '+' : '−'}${Math.abs(r.clv * 100).toFixed(1)}%</small>` : ''}</td></tr>`;
+  }).join('');
+}
+async function recWrite(id, data, merge) {
+  try { if (merge) await DB.doc('record/' + id).update(data); else await DB.doc('record/' + id).set(data); return true; }
+  catch (e) { recMsg(denied(e) ? "Only the site's owner can save or settle picks. If that's you, enter your owner key under the pick record." : "Couldn't save just now. Check your connection and try again."); return false; }
+}
+$('saveRec').onclick = async () => {
+  const say = t => { $('saveMsg').textContent = t; };
+  if (!DB) return say('The record isn\'t available yet. Try again in a moment.');
+  if (REC == null) return say('The record is still loading. Try again in a moment.');
+  const played = SLIP.filter(x => x.res != null);
+  const fresh = SLIP.filter(x => x.res == null && !REC.has(recId(x)));
+  if (!SLIP.length) return say('The slip is empty, so there\'s nothing to save.');
+  if (!fresh.length) return say(played.length === SLIP.length ? 'These matches have already been played, so they can\'t go in the record.' : 'These picks are already in the record.');
+  let n = 0;
+  for (const x of fresh) {
+    const id = recId(x), kind = x.m ? 'football' : 'other';
+    const mine = x.m && !x.goals ? toOdds(MYP.get(key(x.m) + '|' + x.side) || '') : NaN, useMine = mine > 1 && mine >= x.minO;
+    const d = { id, savedAt: Date.now(), kind, goals: !!x.goals, method: x.sharp ? 'pinnacle' : x.goals ? 'goals' : x.m ? (x.pick.agree ? 'both' : 'model') : 'manual',
+      book: useMine ? 'Your bookie' : x.pick.book ? bookName(x.pick.book) : x.m ? 'Bet365' : null, sport: String(x.sport), label: String(x.sharp ? x.label.replace(/ at [^@]+$/, '') : x.label), sub: String(x.sub || ''), odds: useMine ? Math.round(mine * 100) / 100 : x.o, take: x.minO, stake: Math.round(x.stake * 100) / 100,
+      chance: Math.round(x.pick.p * 1000) / 1000, edge: Math.round(x.pick.edge * 1000) / 1000, ew: !!x.pick.ew, po: x.pick.po || null, res: null,
+      date: x.m ? x.m.date.toISOString() : new Date().toISOString(), div: x.m ? x.m.div : null, home: x.m ? x.m.home : null, away: x.m ? x.m.away : null, side: x.side || null };
+    if (!(await recWrite(id, d))) return say($('recmsg').textContent);
+    n++;
+  }
+  say(`Saved ${n} pick${n === 1 ? '' : 's'} to the record${played.length ? ` (skipped ${played.length} already played)` : ''}.`);
+};
+$('settleRec').onclick = async () => {
+  if (!DB || REC == null) return recMsg('The record is still loading.');
+  let n = 0, wait = 0;
+  let nc = 0;
+  for (const r of recRows().filter(r => r.kind === 'football' && (!r.res || r.clv == null))) {
+    const m = ALL.find(m => m.div === r.div && m.home === r.home && m.away === r.away && E.fmt(m.date) === E.fmt(new Date(r.date)) && m.hg != null);
+    if (!m) { if (!r.res) wait++; continue; }
+    const upd = {};
+    if (!r.res) { const won = r.goals ? (m.hg + m.ag > 2) === (r.side === 'O') : E.result(m) === r.side; upd.res = won ? 'won' : 'lost'; upd.score = m.hg + '–' + m.ag; n++; }
+    // Closing line value: the price taken against the fair kick-off price (margin removed)
+    let cf = null, src = null;
+    if (r.goals && m.closeOU) { const iO = 1 / m.closeOU.O, iU = 1 / m.closeOU.U; cf = (iO + iU) / (r.side === 'O' ? iO : iU); src = 'closing'; }
+    else if (!r.goals && m.close) { cf = 1 / E.implied(m.close)[r.side]; src = m.close.src; }
+    if (cf) { upd.closeFair = Math.round(cf * 100) / 100; upd.closeSrc = src; upd.clv = Math.round((r.odds / cf - 1) * 1000) / 1000; nc++; }
+    if (Object.keys(upd).length && !(await recWrite(r.id, upd, true))) return;
+  }
+  const cTxt = nc ? ` Added kick-off prices for ${nc}.` : n ? ' No kick-off prices in the loaded files yet, so closing-price checks will follow when they are.' : '';
+  recMsg(n ? `Settled ${n} bet${n === 1 ? '' : 's'}.${cTxt}${wait ? ` ${wait} still waiting for a result. Scores for the main leagues arrive within minutes of full time; other leagues take a day or two.` : ''}` : nc ? cTxt.trim() : wait ? `No new results found for ${wait} open bet${wait === 1 ? '' : 's'}. Scores for the main leagues arrive within minutes of full time; other leagues take a day or two.` : 'Nothing to settle.');
+};
+$('recbody').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-rec]'); if (!b || !DB) return;
+  b.disabled = true;
+  if (await recWrite(b.dataset.rec, { res: b.dataset.res }, true)) recMsg('Saved.'); else b.disabled = false;
+});
+drawRecord();
+(async () => {
+  const t = setTimeout(() => { if (REC == null) { RECOFF = "The record couldn't load just now. Try again later."; drawRecord(); } }, 10000);
+  try {
+    DB = siteDB();
+    if (!DB) { clearTimeout(t); RECOFF = "The record isn't available just now."; drawRecord(); return; }
+    DB.collection('record').onSnapshot(snap => {
+      if (snap.metadata && snap.metadata.fromCache && !snap.docs.length && REC == null) return; // wait for the server's answer
+      clearTimeout(t);
+      REC = new Map(); snap.docs.forEach(d => { const v = d.data(); if (v && typeof v.stake === 'number') REC.set(d.id, { ...v, id: d.id }); });
+      drawRecord();
+    }, err => { clearTimeout(t); recMsg("The record couldn't load: " + (err && err.message || 'unknown error')); });
+  } catch (e) { clearTimeout(t); }
+})();
+
+/* ---------- Website: fetch the data automatically ---------- */
+const GOT = new Set(), MISSING = new Set(); let LOADED_ANY = false;
+async function autoLoad(first) {
+  // Each league loads this season and last season; the fixtures file covers all leagues
+  let leagues = chosenDivs().filter(d => LEAGUES[d]);
+  if (first && !SEL.size) leagues = Object.keys(LEAGUES);
+  const jobs = [...(first && !GOT.has('fixtures') ? [{ f: 'fixtures', s: '' }] : []), ...leagues.flatMap(d => [{ f: d, s: '2627' }, { f: d, s: '2526' }])]
+    .filter(j => !GOT.has(j.f + j.s));
+  if (!jobs.length) return;
+  jobs.forEach(j => GOT.add(j.f + j.s));
+  $('autoMsg').textContent = 'Fetching the latest fixtures, results and odds…';
+  const texts = await Promise.all(jobs.map(j => fetch('/api/data?f=' + encodeURIComponent(j.f) + (j.s ? '&s=' + j.s : '')).then(r => r.ok ? r.text() : '').catch(() => '')));
+  jobs.forEach((j, i) => { if (!texts[i] || !/^\ufeff?Div,/i.test(texts[i])) { texts[i] = ''; if (j.s === '2627' || j.f === 'fixtures') MISSING.add(j.f); } else if (j.s !== '2526') MISSING.delete(j.f); });
+  const m = texts.flatMap(x => x ? parseCSV(x) : []);
+  LOADED_ANY = LOADED_ANY || m.length > 0;
+  if (!LOADED_ANY) { $('autoMsg').textContent = "Couldn't fetch the latest data just now, so this shows the built-in Premier League data. Try again later."; [...GOT].forEach(k => GOT.delete(k)); return; }
+  if (m.length) { ALL = merge(ALL, m); PREDS = E.walkForward(ALL, {}); MEMO.clear(); fillLeagues(); fillTeams(); info(); render(); }
+  const miss = [...MISSING].filter(d => leagues.includes(d) && LEAGUES[d]);
+  $('autoMsg').textContent = 'Updated just now from football-data.co.uk, with last season included' +
+    (miss.length ? `. This season's ${miss.map(lgName).join(', ')} file is missing at the source, so ${miss.length > 1 ? 'those ratings use' : 'its ratings use'} last season until it's back.` : '');
+  if (first) autoLoad(false); // leagues that only appeared in the fixtures file
+}
+let lgTimer; $('lglist').addEventListener('change', () => { clearTimeout(lgTimer); lgTimer = setTimeout(() => autoLoad(false), 400); });
+autoLoad(true).then(loadScores);
+
+/* ---------- Website: same-day scores (football-data.org, a few minutes behind) ---------- */
+// Team-name matching between football-data.co.uk ("Man City", "Nott'm Forest")
+// and football-data.org ("Manchester City FC", short "Man City"). Shared by the page and the server.
+const ALIAS = {
+  'man city': 'manchester city', 'man united': 'manchester united', 'man utd': 'manchester united',
+  'nottm forest': 'nottingham forest', 'wolves': 'wolverhampton wanderers', 'spurs': 'tottenham',
+  'sheffield weds': 'sheffield wednesday', 'sheffield utd': 'sheffield united', 'qpr': 'queens park rangers',
+  'west brom': 'west bromwich albion', 'ath madrid': 'atletico madrid', 'ath bilbao': 'athletic club',
+  'sociedad': 'real sociedad', 'betis': 'real betis', 'celta': 'celta vigo', 'espanol': 'espanyol',
+  'vallecano': 'rayo vallecano', 'mgladbach': 'monchengladbach', 'ein frankfurt': 'eintracht frankfurt',
+  'fc koln': 'koln', 'paris sg': 'paris saint germain', 'st etienne': 'saint etienne', 'psv eindhoven': 'psv',
+  'sp lisbon': 'sporting', 'sp braga': 'braga', 'inter': 'internazionale', 'milan': 'ac milan',
+  'leverkusen': 'bayer leverkusen', 'dortmund': 'borussia dortmund', 'bayern munich': 'bayern munchen',
+  'hertha': 'hertha berlin', 'nijmegen': 'nec', 'for sittard': 'fortuna sittard', 'twente': 'twente enschede',
+  'guimaraes': 'vitoria guimaraes', 'famalicao': 'famalicao', 'oxford': 'oxford united', 'cambridge': 'cambridge united',
+  'peterboro': 'peterborough', 'bristol rvs': 'bristol rovers', 'stoke': 'stoke city', 'hull': 'hull city',
+};
+const STOP = new Set(['fc', 'afc', 'cf', 'sc', 'ssc', 'as', 'cd', 'ud', 'rc', 'rcd', 'sd', 'club', 'de', 'del', 'la', 'sv', 'vfb', 'vfl', 'tsg', 'bv', 'fsv', 'sl', 'ogc', 'the', 'and', '1', '1899', '1900', '1904', '1909', '04', '05', '96', 'calcio', 'hotspur']);
+function teamWords(s) {
+  let x = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim();
+  x = ALIAS[x] || x;
+  return x.split(' ').filter(w => w && !STOP.has(w));
+}
+function nameSim(a, b) {
+  const A = teamWords(a), B = teamWords(b);
+  if (!A.length || !B.length) return 0;
+  const same = (p, q) => p === q || (p.length >= 4 && q.length >= 4 && (p.startsWith(q) || q.startsWith(p) || p.slice(0, 5) === q.slice(0, 5)));
+  let hit = 0; A.forEach(p => { if (B.some(q => same(p, q))) hit++; });
+  return hit / Math.max(A.length, B.length) * 0.5 + hit / Math.min(A.length, B.length) * 0.5;
+}
+const teamSim = (ours, t) => t ? Math.max(nameSim(ours, t.name), nameSim(ours, t.short), ours.toUpperCase() === t.tla ? 1 : 0) : 0;
+const ukDay = iso => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+// Find the score for one of our fixtures: same league, within a day, both names matching, and clearly the best fit
+function findScore(div, day, home, away, list) {
+  const d0 = Date.parse(day);
+  const c = list.filter(s => s.div === div && Math.abs(Date.parse(ukDay(s.utc)) - d0) <= 864e5)
+    .map(s => ({ s, h: teamSim(home, s.home), a: teamSim(away, s.away) })).filter(x => x.h > 0.5 && x.a > 0.5)
+    .sort((x, y) => (y.h + y.a) - (x.h + x.a));
+  if (!c.length || (c[1] && c[1].h + c[1].a === c[0].h + c[0].a)) return null;
+  return c[0].s;
+}
+
+let SCORES_AT = 0;
+async function loadScores() {
+  const day = n => ukDay(new Date(Date.now() - n * 864e5).toISOString());
+  let o; try { o = await (await fetch(`/api/scores?from=${day(2)}&to=${day(0)}`, { cache: 'no-store' })).json(); } catch (e) { return; }
+  if (!o || o.off || !o.matches || !o.matches.length) return;
+  let finished = 0, live = 0;
+  ALL.filter(m => m.hg == null).forEach(m => {
+    const s = findScore(m.div, E.fmt(m.date), m.home, m.away, o.matches);
+    m.live = null;
+    if (!s) return;
+    if ((s.status === 'FINISHED' || s.status === 'AWARDED') && s.hg != null) { m.hg = s.hg; m.ag = s.ag; m.fromScores = true; finished++; }
+    else if ((s.status === 'IN_PLAY' || s.status === 'PAUSED') && s.hg != null) { m.live = { hg: s.hg, ag: s.ag, ht: s.status === 'PAUSED' }; live++; }
+  });
+  SCORES_AT = o.at || Date.now();
+  if (finished) { PREDS = E.walkForward(ALL, {}); MEMO.clear(); }
+  if (finished || live) render();
+  const t = new Date(SCORES_AT).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
+  $('scoreMsg').textContent = ` · Scores updated ${t}${live ? `, ${live} live` : ''}`;
+  // The server settles the public record; the owner's device also fills in kick-off prices once they're in the data
+  if (finished && ownerKey() && REC) $('settleRec').click();
+}
+setInterval(() => { if (!document.hidden) loadScores(); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - SCORES_AT > 5 * 60 * 1000) loadScores(); });
+
+
+/* ---------- Website: bookie links, labelled as ads ---------- */
+const BOOKIE_NAMES = { BET365: 'Bet365', WILLIAMHILL: 'William Hill', BETFAIR: 'Betfair', PADDYPOWER: 'Paddy Power', LADBROKES: 'Ladbrokes', CORAL: 'Coral', BETFRED: 'Betfred', BETVICTOR: 'BetVictor', BOYLESPORTS: 'BoyleSports', UNIBET: 'Unibet', BETWAY: 'Betway', SPREADEX: 'Spreadex', SMARKETS: 'Smarkets', BETFAIREXCHANGE: 'Betfair Exchange', MATCHBOOK: 'Matchbook', BETDAQ: 'Betdaq' };
+const EXCHANGES = ['SMARKETS', 'BETFAIREXCHANGE', 'MATCHBOOK', 'BETDAQ'];
+const CODE_LINK = { B365: 'BET365', WH: 'WILLIAMHILL', BF: 'BETFAIR' }; // bookie codes in the data -> link names
+self.LINKS = {};
+const linkName = k => BOOKIE_NAMES[k] || k.charAt(0) + k.slice(1).toLowerCase();
+const adA = (k, text) => `<a class="adl" href="${esc(self.LINKS[k])}" target="_blank" rel="sponsored noopener">${esc(text || linkName(k))}<span class="adtag">Ad</span></a>`;
+function adLink(code) { const k = CODE_LINK[code]; return k && self.LINKS && self.LINKS[k] ? `<div class="adrow">${adA(k, 'Bet at ' + linkName(k))}</div>` : ''; }
+function adRow() { const ks = Object.keys(self.LINKS || {}).filter(k => !EXCHANGES.includes(k)); return ks.length ? `<div class="adrow"><span class="mut">Open your bookie:</span>${ks.map(k => adA(k)).join('')}</div>` : ''; }
+function fillAds() {
+  const L = self.LINKS, bk = Object.keys(L).filter(k => !EXCHANGES.includes(k)), ex = Object.keys(L).filter(k => EXCHANGES.includes(k));
+  $('adbar').innerHTML = bk.length ? `<p class="adnote">Where to bet · links marked Ad may earn this site a fee if you open an account. It never changes which bets the page picks. 18+.</p><div class="adrow">${bk.map(k => adA(k)).join('')}</div>` : '';
+  $('adx').innerHTML = ex.length ? `<p class="adnote">Exchanges for the lay bet · links marked Ad may earn this site a fee. 18+.</p><div class="adrow">${ex.map(k => adA(k)).join('')}</div>` : '';
+  $('adDisclose').hidden = !(bk.length || ex.length);
+}
+// The price checker shows bookie links only after a "Yes"
+const checkPriceBase = checkPrice;
+checkPrice = function (ck, fromSide) {
+  checkPriceBase(ck, fromSide);
+  const box = [...document.querySelectorAll('#matches .pp')].find(b => b.dataset.ppk === ck); if (!box) return;
+  box.querySelector('.ppad').innerHTML = box.querySelector('output').className === 'yes' ? adRow() : '';
+};
+fetch('/api/links', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => {
+  if (!o) return;
+  self.LINKS = o.links || {};
+  if (o.owner) { PRIVATE_OWNER = true; ownerUI(); const od = $('ownerKey') && $('ownerKey').closest('details'); if (od) od.hidden = true; }
+  if (o.contact) { $('contactLine').innerHTML = `Contact: <a href="mailto:${esc(o.contact)}">${esc(o.contact)}</a>`; }
+  fillAds(); render();
+}).catch(() => {});
+
+/* ---------- Website: 18+ check ---------- */
+(() => {
+  let ok = false; try { ok = localStorage.getItem('vbc-18') === 'yes'; } catch (e) {}
+  if (ok) return;
+  const g = $('agegate'); g.hidden = false; document.body.classList.add('gated');
+  $('ageYes').onclick = () => { try { localStorage.setItem('vbc-18', 'yes'); } catch (e) {} g.hidden = true; document.body.classList.remove('gated'); };
+  $('ageNo').onclick = () => { $('ageAsk').hidden = true; $('ageBye').hidden = false; };
+  $('ageYes').focus();
+})();
+
+/* ---------- Website: pick record stored on this site's server ---------- */
+function ownerUI() { const o = !!ownerKey(); document.body.classList.toggle('visitor', !o); }
+setTimeout(ownerUI);
+let PRIVATE_OWNER = false; // private mode: the passcode holder is the owner
+const ownerKey = () => { if (PRIVATE_OWNER) return 'session'; try { return localStorage.getItem('vbc-owner') || ''; } catch (e) { return ''; } };
+function siteDB() {
+  const subs = [];
+  const load = async () => {
+    const r = await fetch('/api/record', { cache: 'no-store' });
+    if (!r.ok) throw new Error('The record could not load (' + r.status + ')');
+    const o = await r.json();
+    const snap = { metadata: { fromCache: false }, docs: Object.entries(o).map(([id, v]) => ({ id, data: () => v })) };
+    subs.forEach(f => f(snap));
+  };
+  const write = async (id, data, merge) => {
+    const key = ownerKey();
+    if (!key) throw Object.assign(new Error('permission denied'), { code: 'permission-denied' });
+    const r = await fetch('/api/record', { method: 'POST', headers: { 'content-type': 'application/json', 'x-owner-key': key }, body: JSON.stringify({ id, data, merge: !!merge }) });
+    if (r.status === 403) throw Object.assign(new Error('permission denied'), { code: 'permission-denied' });
+    if (r.status === 409) return load();
+    if (!r.ok) throw new Error('save failed ' + r.status);
+    await load();
+  };
+  return {
+    collection: () => ({ onSnapshot(cb, err) { subs.push(cb); load().catch(e => err && err(e)); return () => {}; } }),
+    doc: p => { const id = p.split('/')[1]; return { set: d => write(id, d, false), update: d => write(id, d, true) }; },
+  };
+}
+$('ownerSave').onclick = () => {
+  const v = $('ownerKey').value.trim();
+  try { if (v) localStorage.setItem('vbc-owner', v); else localStorage.removeItem('vbc-owner'); } catch (e) {}
+  $('ownerKey').value = ''; ownerUI();
+  $('ownerMsg').textContent = v ? 'Saved on this device. Saving and settling picks will use it.' : 'Owner key removed from this device.';
+};
+$('ownerMsg').textContent = ownerKey() ? 'This device has an owner key saved.' : '';
+
+raceForm(); eventForm(); fillLeagues(); fillTeams(); info(); render(); showTab();
+}
+</script>
+
+</body>
+</html>
