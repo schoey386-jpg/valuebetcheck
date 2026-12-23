@@ -1060,7 +1060,7 @@ function render() {
 
 function renderSlip(items, stake, F) {
   const first = F.rd[0].date, last = F.rd[F.rd.length - 1].date, played = F.rd.every(m => m.hg != null);
-  $('rlabel').textContent = (chosenDivs().length === 1 ? lgName(chosenDivs()[0]) : 'Football') + ': ' + (E.fmt(first) === E.fmt(last) ? dname(first) : dname(first) + ' – ' + dname(last)) + (played ? ' (already played)' : '') + (F.missing.length ? ` · No upcoming ${F.missing.map(lgName).join(', ')} fixtures yet: the next round appears once football-data.co.uk adds it, usually a few days before kick-off"` : '');
+  $('rlabel').textContent = (chosenDivs().length === 1 ? lgName(chosenDivs()[0]) : 'Football') + ': ' + (E.fmt(first) === E.fmt(last) ? dname(first) : dname(first) + ' – ' + dname(last)) + (played ? ' (already played)' : '') + (F.missing.length ? ` · No upcoming ${F.missing.map(lgName).join(', ')} fixtures yet: the next round appears once football-data.co.uk adds it, usually a few days before kick-off` : '');
   const old = document.querySelector('.acc'); if (old) old.remove();
   const used = items.reduce((s, p) => s + p.stake, 0);
   if (!items.length) {
