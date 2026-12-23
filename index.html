@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ValueBetCheck: free value bet finder for football, with fair odds and price checks</title>
 <meta name="description" content="Free value bet finder for the Premier League and 21 more European leagues. Compares bookmaker odds with Pinnacle's fair odds and a team-rating model, checks your bookie's price, and keeps a public, time-stamped pick record. 18+.">
-<meta name="robots" content="index,follow">
-<link rel="manifest" href="/manifest.webmanifest">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#176b3a">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23176b3a%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 font-family=%22Arial%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22%3EV%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&display=swap">
@@ -46,8 +46,18 @@ small,.mut{color:var(--mut)}a{color:inherit}
 #agegate a{color:#fff}
 body.gated{overflow:hidden}
 </style>
+<style>
+body.locked > :not(#lock){display:none!important}
+#lock{position:fixed;inset:0;z-index:200;background:#0d3b22;color:#fff;display:none;place-items:center;padding:24px}
+body.locked #lock{display:grid}
+#lock form{max-width:340px;width:100%;text-align:center}#lock h2{font:600 30px/1.1 Outfit,sans-serif;margin:0 0 8px}
+#lock input,#lock button{width:100%;box-sizing:border-box;font-size:18px;min-height:52px;border-radius:14px;border:0;margin-top:12px;padding:0 14px}
+#lock button{background:#f47230;color:#10223a;font-weight:700}#lock .err{color:#ffb4a0;margin-top:10px;min-height:1.5em}
+</style>
 </head>
-<body>
+<body class="locked">
+<div id="lock"><form id="lockForm"><img src="icon-192.png" alt="" width="72" height="72" style="border-radius:18px"><h2>ValueBetCheck</h2><div>Enter your passcode.</div>
+<input type="password" id="lockKey" autocomplete="current-password" aria-label="Passcode" required><button>Open</button><div class="err" id="lockErr" role="alert"></div></form></div>
 <div id="agegate" role="dialog" aria-modal="true" aria-labelledby="ageTitle" hidden>
   <div class="box" id="ageAsk">
     <h2 id="ageTitle">Are you 18 or over?</h2>
@@ -411,7 +421,7 @@ button.x{background:none;border-color:transparent;color:var(--mut);font-weight:5
 <section id="p-record" class="panel band" hidden>
   <div class="wrap">
     <h2>Pick record</h2>
-    <p class="intro mut">Every pick saved here is stamped with the time it was saved, and matches that have already been played can't be added. There's no delete button, so the losing weeks stay in. Profit takes a few hundred bets to mean much. The quicker test is the <b>kick-off price</b>: if the odds you took are usually better than the fair odds at kick-off, you're very likely beating the market, and that shows up within about 100 bets.</p>
+    <p class="intro mut">Every pick saved here is stamped with the time it was saved, and matches that have already been played can't be added. There's no delete button, so the losing weeks stay in. The record is saved on this phone only. Profit takes a few hundred bets to mean much. The quicker test is the <b>kick-off price</b>: if the odds you took are usually better than the fair odds at kick-off, you're very likely beating the market, and that shows up within about 100 bets.</p>
     <div class="kpis" id="reckpis"></div>
     <div id="recchart" aria-label="Running profit chart"></div>
     <div class="recbar">
@@ -420,11 +430,7 @@ button.x{background:none;border-color:transparent;color:var(--mut);font-weight:5
     </div>
     <p id="recmsg" class="mut" aria-live="polite"></p>
     <div class="scroll"><table id="rectable" class="stack"><thead><tr><th>Saved</th><th>Bet</th><th>Odds</th><th>Stake</th><th>Result</th><th>Profit</th></tr></thead><tbody id="recbody"></tbody></table></div>
-    <details style="margin-top:20px"><summary class="mut" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Site owner</summary>
-      <p class="mut" style="font-size:14px">Enter the owner key you set in Cloudflare to save and settle picks from this device. Visitors can't change the record.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="ownerKey" autocomplete="current-password" aria-label="Owner key" style="flex:1;min-width:180px"><button id="ownerSave">Save on this device</button></div>
-      <p id="ownerMsg" class="mut" style="font-size:14px"></p>
-    </details>
+    
   </div>
 </section>
 
@@ -541,7 +547,7 @@ button.x{background:none;border-color:transparent;color:var(--mut);font-weight:5
 
     <details id="guide-record"><summary><i>14</i>The pick record</summary><div class="gb">
       <p>"Save these picks to the public record" stores the current slip with the time it was saved. Football bets settle when you tap "Settle results"; races and fights have Won, Lost and Void buttons.</p>
-      <p>Anyone can see the record, but only you can save or settle picks, using the owner key you set up in Cloudflare (enter it under "Site owner" on the Pick record tab). Saved picks can't be edited or deleted from the site, only settled. If you ever charge for tips, a record that was saved before kick-off and never edited is what lets people trust it.</p>
+      <p>Your picks are saved on this phone only, so they stay private and nobody else can see or change them. Saved picks can't be edited or deleted from the site, only settled. If you ever charge for tips, a record that was saved before kick-off and never edited is what lets people trust it.</p>
     </div></details>
 
     <details id="guide-words"><summary><i>15</i>Words you'll see</summary><div class="gb"><dl>
@@ -579,7 +585,7 @@ button.x{background:none;border-color:transparent;color:var(--mut);font-weight:5
       <p>ValueBetCheck is a free, independent tool that looks for football bets where a bookmaker's price is higher than the fair price, using Pinnacle's odds and a team-rating model built from past results. It shows its working, explains its method in the Guide and keeps a public, time-stamped record of its picks, losers included. It isn't a bookmaker, doesn't take bets and doesn't give personal advice.</p>
       <p id="contactLine"></p></details>
     <details style="margin:0 0 8px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600">Privacy and cookies</summary>
-      <p>This site doesn't use cookies, ask for your details or track you. Your settings (date, stake, leagues, the 18+ answer) are saved only in your own browser, and you can clear them by clearing this site's data. The pick record is public. Our host, Cloudflare, processes basic technical data such as IP addresses to deliver and protect the site, and uses your approximate country to decide whether to show bookmaker links (UK only). If you follow a bookmaker link, that bookmaker's own privacy policy and cookies apply.</p></details>
+      <p>This site doesn't use cookies, ask for your details or track you. Your settings (date, stake, leagues, the 18+ answer) are saved only in your own browser, and you can clear them by clearing this site's data. The pick record is public. The site is hosted on GitHub Pages, and GitHub processes basic technical data such as IP addresses to deliver it. Your pick record is saved only on the phone or browser you use.</p></details>
     <p style="margin:0">Built-in data: Premier League results and Bet365 pre-match odds from football-data.co.uk, up to 14 Dec 2026, with fixtures for 19–21 Dec 2026. Other leagues load from the same site's files. Past performance on 15 rounds proves very little. Only stake what you're happy to lose. Free, confidential help: GamStop (gamstop.co.uk) or the National Gambling Helpline, 0808 8020 133.</p>
   </div>
 </footer>
@@ -1625,7 +1631,7 @@ async function autoLoad(first) {
   if (!jobs.length) return;
   jobs.forEach(j => GOT.add(j.f + j.s));
   $('autoMsg').textContent = 'Fetching the latest fixtures, results and odds…';
-  const texts = await Promise.all(jobs.map(j => fetch('/api/data?f=' + encodeURIComponent(j.f) + (j.s ? '&s=' + j.s : '')).then(r => r.ok ? r.text() : '').catch(() => '')));
+  const texts = await Promise.all(jobs.map(j => fetch(j.f === 'fixtures' ? 'data/fixtures.csv' : `data/${j.s}/${j.f}.csv`, { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').catch(() => '')));
   jobs.forEach((j, i) => { if (!texts[i] || !/^\ufeff?Div,/i.test(texts[i])) { texts[i] = ''; if (j.s === '2627' || j.f === 'fixtures') MISSING.add(j.f); } else if (j.s !== '2526') MISSING.delete(j.f); });
   const m = texts.flatMap(x => x ? parseCSV(x) : []);
   LOADED_ANY = LOADED_ANY || m.length > 0;
@@ -1638,6 +1644,26 @@ async function autoLoad(first) {
 }
 let lgTimer; $('lglist').addEventListener('change', () => { clearTimeout(lgTimer); lgTimer = setTimeout(() => autoLoad(false), 400); });
 autoLoad(true).then(loadScores);
+
+
+/* ---------- Passcode screen (hash written by the GitHub job from the SITE_KEY secret) ---------- */
+(async () => {
+  const unlock = () => document.body.classList.remove('locked');
+  let gate = null;
+  try { const r = await fetch('data/gate.json', { cache: 'no-cache' }); if (r.ok) gate = await r.json(); } catch (e) {}
+  if (!gate || !gate.h) return unlock();
+  const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('valuebetcheck-gate:' + s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  let saved = ''; try { saved = localStorage.getItem('vbc-gate') || ''; } catch (e) {}
+  if (saved === gate.h) return unlock();
+  $('lockKey').focus();
+  $('lockForm').onsubmit = async e => {
+    e.preventDefault();
+    const h = await hash($('lockKey').value);
+    if (h !== gate.h) { $('lockErr').textContent = "That passcode isn't right."; return; }
+    try { localStorage.setItem('vbc-gate', h); } catch (e2) {}
+    $('lockKey').value = ''; unlock();
+  };
+})();
 
 /* ---------- Website: same-day scores (football-data.org, a few minutes behind) ---------- */
 // Team-name matching between football-data.co.uk ("Man City", "Nott'm Forest")
@@ -1684,7 +1710,7 @@ function findScore(div, day, home, away, list) {
 let SCORES_AT = 0;
 async function loadScores() {
   const day = n => ukDay(new Date(Date.now() - n * 864e5).toISOString());
-  let o; try { o = await (await fetch(`/api/scores?from=${day(2)}&to=${day(0)}`, { cache: 'no-store' })).json(); } catch (e) { return; }
+  let o; try { o = await (await fetch('data/scores.json', { cache: 'no-cache' })).json(); } catch (e) { return; }
   if (!o || o.off || !o.matches || !o.matches.length) return;
   let finished = 0, live = 0;
   ALL.filter(m => m.hg == null).forEach(m => {
@@ -1728,7 +1754,7 @@ checkPrice = function (ck, fromSide) {
   const box = [...document.querySelectorAll('#matches .pp')].find(b => b.dataset.ppk === ck); if (!box) return;
   box.querySelector('.ppad').innerHTML = box.querySelector('output').className === 'yes' ? adRow() : '';
 };
-fetch('/api/links', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(o => {
+Promise.resolve(null).then(o => {
   if (!o) return;
   self.LINKS = o.links || {};
   if (o.owner) { PRIVATE_OWNER = true; ownerUI(); const od = $('ownerKey') && $('ownerKey').closest('details'); if (od) od.hidden = true; }
@@ -1749,38 +1775,25 @@ fetch('/api/links', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).the
 /* ---------- Website: pick record stored on this site's server ---------- */
 function ownerUI() { const o = !!ownerKey(); document.body.classList.toggle('visitor', !o); }
 setTimeout(ownerUI);
-let PRIVATE_OWNER = false; // private mode: the passcode holder is the owner
+let PRIVATE_OWNER = true; // personal version: you are the owner
 const ownerKey = () => { if (PRIVATE_OWNER) return 'session'; try { return localStorage.getItem('vbc-owner') || ''; } catch (e) { return ''; } };
 function siteDB() {
-  const subs = [];
-  const load = async () => {
-    const r = await fetch('/api/record', { cache: 'no-store' });
-    if (!r.ok) throw new Error('The record could not load (' + r.status + ')');
-    const o = await r.json();
-    const snap = { metadata: { fromCache: false }, docs: Object.entries(o).map(([id, v]) => ({ id, data: () => v })) };
-    subs.forEach(f => f(snap));
-  };
+  // Personal version: the record is saved in this browser only
+  const KEY = 'vbc-record', subs = [];
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+  const emit = () => { const o = read(); const snap = { metadata: { fromCache: false }, docs: Object.entries(o).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach(f => f(snap)); };
   const write = async (id, data, merge) => {
-    const key = ownerKey();
-    if (!key) throw Object.assign(new Error('permission denied'), { code: 'permission-denied' });
-    const r = await fetch('/api/record', { method: 'POST', headers: { 'content-type': 'application/json', 'x-owner-key': key }, body: JSON.stringify({ id, data, merge: !!merge }) });
-    if (r.status === 403) throw Object.assign(new Error('permission denied'), { code: 'permission-denied' });
-    if (r.status === 409) return load();
-    if (!r.ok) throw new Error('save failed ' + r.status);
-    await load();
+    const o = read();
+    if (merge) { if (!o[id]) throw new Error('No such pick'); o[id] = { ...o[id], ...data }; }
+    else { if (o[id]) return emit(); o[id] = { ...data, savedAt: Date.now() }; }
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { throw new Error('Your phone storage is full'); }
+    emit();
   };
   return {
-    collection: () => ({ onSnapshot(cb, err) { subs.push(cb); load().catch(e => err && err(e)); return () => {}; } }),
+    collection: () => ({ onSnapshot(cb) { subs.push(cb); setTimeout(emit); return () => {}; } }),
     doc: p => { const id = p.split('/')[1]; return { set: d => write(id, d, false), update: d => write(id, d, true) }; },
   };
 }
-$('ownerSave').onclick = () => {
-  const v = $('ownerKey').value.trim();
-  try { if (v) localStorage.setItem('vbc-owner', v); else localStorage.removeItem('vbc-owner'); } catch (e) {}
-  $('ownerKey').value = ''; ownerUI();
-  $('ownerMsg').textContent = v ? 'Saved on this device. Saving and settling picks will use it.' : 'Owner key removed from this device.';
-};
-$('ownerMsg').textContent = ownerKey() ? 'This device has an owner key saved.' : '';
 
 raceForm(); eventForm(); fillLeagues(); fillTeams(); info(); render(); showTab();
 }
