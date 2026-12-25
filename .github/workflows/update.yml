@@ -21,9 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # a re-run of an old run must start from the newest data, or saving it conflicts
 
       - uses: actions/setup-node@v4
         with:
@@ -42,7 +44,11 @@ jobs:
           git add -A data
           if ! git diff --cached --quiet; then
             git commit -m "Update data" -q
-            git push -q || (git pull --rebase -q && git push -q)
+            # If main moved on meanwhile, keep the data just fetched. Failing to save must not stop the site publishing.
+            git push -q || { git pull --rebase -X theirs -q && git push -q; } || {
+              git rebase --abort 2>/dev/null || true
+              echo "::warning::The data was not saved this time. The next run will save it."
+            }
           fi
 
       - name: Gather the site files
@@ -56,4 +62,10 @@ jobs:
         with:
           path: _site
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true   # GitHub has brief faults, so wait and try once more
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 90
+      - id: again
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
